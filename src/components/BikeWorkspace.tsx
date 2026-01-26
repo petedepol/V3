@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { useBikeMeasurements } from '@/hooks/useBikeMeasurements'
 import { useLastOpened } from '@/hooks/useLastOpened'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
 } from '@/components/ui/sheet'
 import {
   BIKE_KINDS,
@@ -18,7 +15,7 @@ import {
   type Rider,
   type WorkspaceSubTab,
 } from '@/types'
-import { ArrowLeft, ChevronDown, Check } from 'lucide-react'
+import { ChevronLeft, ChevronDown, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface BikeWorkspaceProps {
@@ -50,8 +47,8 @@ export function BikeWorkspace({
     type: 'settings_mtb',
   })
 
-  const handleSubTabChange = (newSubTab: string) => {
-    setSubTab(newSubTab as WorkspaceSubTab)
+  const handleSubTabChange = (newSubTab: WorkspaceSubTab) => {
+    setSubTab(newSubTab)
     saveLastOpened({
       riderId: rider.id,
       riderName: rider.name,
@@ -66,86 +63,97 @@ export function BikeWorkspace({
   }
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-hidden animate-fade-in">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-30 bg-background border-b safe-top">
-        <div className="flex items-center gap-2 p-4">
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+      <div className="sticky top-0 z-30 bg-card safe-top border-b border-separator">
+        {/* Navigation bar */}
+        <div className="flex items-center h-11 px-1">
           <button
-            className="flex-1 flex items-center justify-between text-left"
-            onClick={() => setSwitcherOpen(true)}
+            onClick={onClose}
+            className="flex items-center text-primary tap-target px-2"
           >
-            <div>
-              <p className="text-sm text-muted-foreground">Editing</p>
-              <p className="font-semibold">
-                {rider.name} — {bikeKind}
-              </p>
-            </div>
-            <ChevronDown className="h-5 w-5 text-muted-foreground" />
+            <ChevronLeft className="h-6 w-6 -ml-1" />
+            <span className="text-[17px]">Back</span>
           </button>
         </div>
 
-        {/* Sub-tabs */}
-        <Tabs value={subTab} onValueChange={handleSubTabChange} className="px-4 pb-2">
-          <TabsList className="w-full">
+        {/* Title bar */}
+        <button
+          className="flex items-center justify-between w-full px-4 py-3 active:bg-muted/50"
+          onClick={() => setSwitcherOpen(true)}
+        >
+          <div className="text-left">
+            <p className="text-[13px] text-muted-foreground">Editing</p>
+            <p className="text-[20px] font-semibold">
+              {rider.name} — {bikeKind}
+            </p>
+          </div>
+          <ChevronDown className="h-5 w-5 text-muted-foreground" />
+        </button>
+
+        {/* Segmented control for sub-tabs */}
+        <div className="px-4 pb-3">
+          <div className="flex p-1 bg-secondary rounded-lg">
             {WORKSPACE_SUB_TABS.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id} className="flex-1">
+              <button
+                key={tab.id}
+                onClick={() => handleSubTabChange(tab.id)}
+                className={cn(
+                  'flex-1 py-2 text-[13px] font-medium rounded-md transition-all',
+                  subTab === tab.id
+                    ? 'bg-card shadow-sm text-foreground'
+                    : 'text-muted-foreground'
+                )}
+              >
                 {tab.label}
-              </TabsTrigger>
+              </button>
             ))}
-          </TabsList>
-        </Tabs>
+          </div>
+        </div>
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 overflow-auto pb-20">
-        <Tabs value={subTab} className="h-full">
-          <TabsContent value="settings" className="m-0 p-4">
-            <SettingsContent
-              measurements={measurements}
-              loading={measurementsLoading}
-            />
-          </TabsContent>
-          <TabsContent value="jig" className="m-0 p-4">
-            <PlaceholderContent title="Jig" />
-          </TabsContent>
-          <TabsContent value="spec" className="m-0 p-4">
-            <PlaceholderContent title="Spec" />
-          </TabsContent>
-          <TabsContent value="service" className="m-0 p-4">
-            <PlaceholderContent title="Service" />
-          </TabsContent>
-        </Tabs>
+      <div className="flex-1 overflow-auto scroll-container pb-24">
+        {subTab === 'settings' && (
+          <SettingsContent
+            measurements={measurements}
+            loading={measurementsLoading}
+          />
+        )}
+        {subTab === 'jig' && <PlaceholderContent title="Jig" />}
+        {subTab === 'spec' && <PlaceholderContent title="Spec" />}
+        {subTab === 'service' && <PlaceholderContent title="Service" />}
       </div>
 
       {/* Switcher Sheet */}
       <Sheet open={switcherOpen} onOpenChange={setSwitcherOpen}>
-        <SheetContent side="bottom" className="h-[80vh]">
-          <SheetHeader>
-            <SheetTitle>Switch Bike</SheetTitle>
-            <SheetDescription>Select a rider and bike type</SheetDescription>
+        <SheetContent side="bottom" className="h-[85vh] rounded-t-3xl">
+          <div className="sheet-handle" />
+          <SheetHeader className="px-4 pb-4">
+            <SheetTitle className="text-[20px]">Switch Bike</SheetTitle>
           </SheetHeader>
-          <ScrollArea className="h-full mt-4 -mx-6 px-6">
-            <div className="space-y-4 pb-8">
+          <ScrollArea className="h-[calc(100%-60px)] px-4">
+            <div className="space-y-6 pb-8">
               {riders.map((r) => (
-                <div key={r.id} className="space-y-2">
-                  <p className="font-medium text-sm">{r.name}</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {BIKE_KINDS.map((bk) => {
+                <div key={r.id}>
+                  <p className="ios-section-header px-0">{r.name}</p>
+                  <div className="ios-card-group">
+                    {BIKE_KINDS.map((bk, index) => {
                       const isSelected = r.id === rider.id && bk === bikeKind
                       return (
-                        <Button
+                        <button
                           key={bk}
-                          variant={isSelected ? 'default' : 'outline'}
-                          size="sm"
-                          className="justify-start"
                           onClick={() => handleSwitchBike(r, bk)}
+                          className={cn(
+                            'ios-row w-full',
+                            index > 0 && 'border-t-0'
+                          )}
                         >
-                          {isSelected && <Check className="mr-1 h-3 w-3" />}
-                          {bk}
-                        </Button>
+                          <span className="flex-1 text-left text-[17px]">{bk}</span>
+                          {isSelected && (
+                            <Check className="h-5 w-5 text-primary" />
+                          )}
+                        </button>
                       )
                     })}
                   </div>
@@ -167,38 +175,58 @@ interface SettingsContentProps {
 function SettingsContent({ measurements, loading }: SettingsContentProps) {
   if (loading) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
-        Loading settings...
+      <div className="p-4">
+        <div className="ios-card-group">
+          <div className="ios-row justify-center py-8">
+            <span className="text-[15px] text-muted-foreground">Loading settings...</span>
+          </div>
+        </div>
       </div>
     )
   }
 
   if (measurements.length === 0) {
     return (
-      <div className="text-center py-8">
-        <p className="text-muted-foreground mb-2">No settings history found</p>
-        <p className="text-sm text-muted-foreground">
-          Settings will appear here when measurements are recorded.
-        </p>
+      <div className="p-4">
+        <div className="ios-card-group">
+          <div className="ios-row flex-col py-8 gap-2">
+            <span className="text-[17px] text-muted-foreground">No settings history</span>
+            <span className="text-[15px] text-muted-foreground/70">
+              Settings will appear here when recorded
+            </span>
+          </div>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <h3 className="font-semibold">Settings History</h3>
-      {measurements.map((m) => (
-        <div key={m.id} className="p-4 rounded-lg border bg-card">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-muted-foreground">
-              {new Date(m.created_at).toLocaleDateString()}
-            </span>
+    <div className="p-4">
+      <p className="ios-section-header px-0">History</p>
+      <div className="ios-card-group">
+        {measurements.map((m, index) => (
+          <div
+            key={m.id}
+            className={cn(
+              'ios-row flex-col items-start gap-2',
+              index > 0 && 'border-t-0'
+            )}
+          >
+            <div className="flex items-center justify-between w-full">
+              <span className="text-[15px] text-muted-foreground">
+                {new Date(m.created_at).toLocaleDateString(undefined, {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </span>
+            </div>
+            <pre className="text-[13px] text-muted-foreground overflow-auto w-full">
+              {JSON.stringify(m.data, null, 2)}
+            </pre>
           </div>
-          <pre className="text-sm overflow-auto">
-            {JSON.stringify(m.data, null, 2)}
-          </pre>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }
@@ -209,16 +237,19 @@ interface PlaceholderContentProps {
 
 function PlaceholderContent({ title }: PlaceholderContentProps) {
   return (
-    <div className={cn(
-      'flex flex-col items-center justify-center py-12',
-      'text-center'
-    )}>
-      <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
-        <span className="text-2xl font-bold text-muted-foreground">
-          {title.charAt(0)}
-        </span>
+    <div className="p-4">
+      <div className="ios-card-group">
+        <div className="ios-row flex-col py-12 gap-4">
+          <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center">
+            <span className="text-2xl font-semibold text-muted-foreground">
+              {title.charAt(0)}
+            </span>
+          </div>
+          <span className="text-[17px] text-muted-foreground">
+            {title} coming soon
+          </span>
+        </div>
       </div>
-      <p className="text-muted-foreground">{title} content coming soon</p>
     </div>
   )
 }

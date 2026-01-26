@@ -1,43 +1,73 @@
 import { useAuth } from '@/contexts/AuthContext'
-import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { LogOut, User } from 'lucide-react'
 
 export function AdminTab() {
   const { allowedUser, signOut, user } = useAuth()
 
   return (
-    <div className="p-4">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Admin</h1>
-        <ThemeToggle />
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* Header */}
+      <div className="px-4 pt-4 pb-2 safe-top">
+        <h1 className="text-[34px] font-bold tracking-tight">Admin</h1>
       </div>
 
-      <div className="space-y-4">
-        <div className="p-4 rounded-lg bg-muted/50 border">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <User className="h-5 w-5 text-primary" />
+      {/* Scrollable content */}
+      <div className="flex-1 overflow-auto scroll-container pb-24">
+        {/* Account Section */}
+        <div className="px-4 py-3">
+          <p className="ios-section-header px-0 pb-2">Account</p>
+          <div className="ios-card-group">
+            <div className="ios-row">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground mr-3">
+                <span className="text-[20px] font-semibold">
+                  {allowedUser?.name?.charAt(0) || '?'}
+                </span>
+              </div>
+              <div className="flex-1">
+                <p className="text-[17px] font-medium">{allowedUser?.name}</p>
+                <p className="text-[15px] text-muted-foreground">{user?.email}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium">{allowedUser?.name}</p>
-              <p className="text-sm text-muted-foreground">{user?.email}</p>
+            <div className="ios-separator" />
+            <div className="ios-row">
+              <span className="text-[17px]">Role</span>
+              <span className="text-[17px] text-muted-foreground ml-auto capitalize">
+                {allowedUser?.role}
+              </span>
             </div>
-          </div>
-          <div className="text-sm">
-            <span className="text-muted-foreground">Role: </span>
-            <span className="font-medium capitalize">{allowedUser?.role}</span>
           </div>
         </div>
 
-        <Button
-          onClick={signOut}
-          variant="outline"
-          className="w-full"
-        >
-          <LogOut className="mr-2 h-4 w-4" />
-          Sign out
-        </Button>
+        {/* Appearance Section */}
+        <div className="px-4 py-3">
+          <p className="ios-section-header px-0 pb-2">Appearance</p>
+          <div className="ios-card-group">
+            <div className="ios-row">
+              <span className="text-[17px]">Theme</span>
+              <div className="ml-auto">
+                <ThemeToggle />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Actions Section */}
+        <div className="px-4 py-3">
+          <div className="ios-card-group">
+            <button
+              onClick={signOut}
+              className="ios-row w-full justify-center"
+            >
+              <span className="text-[17px] text-destructive">Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {/* App Info */}
+        <div className="px-4 py-6 text-center">
+          <p className="text-[13px] text-muted-foreground">V3 Bike Manager</p>
+          <p className="text-[13px] text-muted-foreground">Version 1.0.0</p>
+        </div>
       </div>
     </div>
   )

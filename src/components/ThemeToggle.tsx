@@ -1,51 +1,33 @@
 import { Moon, Sun, Monitor } from 'lucide-react'
-import { useTheme } from '@/contexts/ThemeContext'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { useTheme, type Theme } from '@/contexts/ThemeContext'
+import { cn } from '@/lib/utils'
+
+const themes: { id: Theme; icon: typeof Sun; label: string }[] = [
+  { id: 'light', icon: Sun, label: 'Light' },
+  { id: 'dark', icon: Moon, label: 'Dark' },
+  { id: 'system', icon: Monitor, label: 'Auto' },
+]
 
 export function ThemeToggle() {
-  const { theme, setTheme, resolvedTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          {resolvedTheme === 'dark' ? (
-            <Moon className="h-5 w-5" />
-          ) : (
-            <Sun className="h-5 w-5" />
+    <div className="flex p-1 bg-secondary rounded-lg">
+      {themes.map(({ id, icon: Icon }) => (
+        <button
+          key={id}
+          onClick={() => setTheme(id)}
+          className={cn(
+            'flex items-center justify-center h-8 w-10 rounded-md transition-all',
+            theme === id
+              ? 'bg-card shadow-sm'
+              : 'text-muted-foreground'
           )}
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          onClick={() => setTheme('light')}
-          className={theme === 'light' ? 'bg-accent' : ''}
+          aria-label={`Set theme to ${id}`}
         >
-          <Sun className="mr-2 h-4 w-4" />
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme('dark')}
-          className={theme === 'dark' ? 'bg-accent' : ''}
-        >
-          <Moon className="mr-2 h-4 w-4" />
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme('system')}
-          className={theme === 'system' ? 'bg-accent' : ''}
-        >
-          <Monitor className="mr-2 h-4 w-4" />
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <Icon className="h-4 w-4" />
+        </button>
+      ))}
+    </div>
   )
 }

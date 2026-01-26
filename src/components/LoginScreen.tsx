@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { Bike } from 'lucide-react'
 
 export function LoginScreen() {
   const { signInWithOtp, verifyOtp } = useAuth()
@@ -41,25 +40,33 @@ export function LoginScreen() {
   }
 
   return (
-    <div className="min-h-full flex flex-col items-center justify-center p-4 bg-background">
-      <div className="absolute top-4 right-4">
+    <div className="min-h-full flex flex-col items-center justify-center p-6 bg-background">
+      <div className="absolute top-4 right-4 safe-top">
         <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">V3 Bike Manager</CardTitle>
-          <CardDescription>
+      <div className="w-full max-w-sm">
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8">
+          <div className="h-20 w-20 rounded-2xl bg-primary flex items-center justify-center mb-4">
+            <Bike className="h-10 w-10 text-primary-foreground" />
+          </div>
+          <h1 className="text-[28px] font-bold">V3 Bike Manager</h1>
+          <p className="text-[15px] text-muted-foreground mt-1">
             {step === 'email'
-              ? 'Enter your email to sign in'
-              : 'Enter the code sent to your email'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+              ? 'Sign in to continue'
+              : 'Enter verification code'}
+          </p>
+        </div>
+
+        {/* Form */}
+        <div className="ios-card-group p-4">
           {step === 'email' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <label htmlFor="email" className="text-[13px] text-muted-foreground uppercase tracking-wide px-1">
+                  Email
+                </label>
                 <Input
                   id="email"
                   type="email"
@@ -68,10 +75,11 @@ export function LoginScreen() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
+                  className="h-12 text-[17px]"
                 />
               </div>
               {error && (
-                <p className="text-sm text-destructive">{error}</p>
+                <p className="text-[15px] text-destructive px-1">{error}</p>
               )}
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Sending...' : 'Send Code'}
@@ -80,7 +88,9 @@ export function LoginScreen() {
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="otp">Verification Code</Label>
+                <label htmlFor="otp" className="text-[13px] text-muted-foreground uppercase tracking-wide px-1">
+                  Verification Code
+                </label>
                 <Input
                   id="otp"
                   type="text"
@@ -91,10 +101,14 @@ export function LoginScreen() {
                   onChange={(e) => setOtp(e.target.value)}
                   required
                   autoComplete="one-time-code"
+                  className="h-12 text-[17px] text-center tracking-[0.5em] font-mono"
                 />
+                <p className="text-[13px] text-muted-foreground px-1">
+                  Code sent to {email}
+                </p>
               </div>
               {error && (
-                <p className="text-sm text-destructive">{error}</p>
+                <p className="text-[15px] text-destructive px-1">{error}</p>
               )}
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Verifying...' : 'Verify'}
@@ -109,12 +123,12 @@ export function LoginScreen() {
                   setError(null)
                 }}
               >
-                Back to email
+                Use different email
               </Button>
             </form>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }

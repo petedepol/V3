@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { getStoredTheme, setStoredTheme, type Theme } from '@/lib/storage'
 
+export type { Theme }
+
 interface ThemeContextValue {
   theme: Theme
   setTheme: (theme: Theme) => void
