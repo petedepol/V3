@@ -5,8 +5,11 @@ import { useLastOpened } from '@/hooks/useLastOpened'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { BikeWorkspace } from '@/components/BikeWorkspace'
 import { BIKE_KINDS, MECHANIC_QUICK_OPENS, type BikeKind, type Rider } from '@/types'
-import { ChevronRight, Clock } from 'lucide-react'
+import { ChevronRight, ChevronDown, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+const PRIMARY_BIKES: BikeKind[] = ['Race', 'Training']
+const SECONDARY_BIKES: BikeKind[] = ['E-bike', 'Road', 'CX']
 
 interface BikesTabProps {
   onOpenWorkspace?: () => void
@@ -20,6 +23,7 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
   const [selectedRider, setSelectedRider] = useState<Rider | null>(null)
   const [selectedBikeKind, setSelectedBikeKind] = useState<BikeKind | null>(null)
   const [filterRider, setFilterRider] = useState<string>('all')
+  const [expandedRiders, setExpandedRiders] = useState<Set<string>>(new Set())
 
   const quickOpens = useMemo(() => {
     const mechanicName = allowedUser?.name || ''
@@ -31,17 +35,21 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
     return riders.filter(r => r.id === filterRider)
   }, [riders, filterRider])
 
-  // For "All" view: flatten into rider+bike rows
-  const allBikeRows = useMemo(() => {
-    if (filterRider !== 'all') return []
-    return riders.flatMap(rider =>
-      BIKE_KINDS.map(bikeKind => ({
-        rider,
-        bikeKind,
-        isLastOpened: lastOpened?.riderId === rider.id && lastOpened?.bikeKind === bikeKind,
-      }))
-    )
-  }, [riders, filterRider, lastOpened])
+  const getQuickOpenRider = (riderName: string) => {
+    return riders.find(r => r.name.toLowerCase() === riderName.toLowerCase())
+  }
+
+  const toggleExpanded = (riderId: string) => {
+    setExpandedRiders(prev => {
+      const next = new Set(prev)
+      if (next.has(riderId)) {
+        next.delete(riderId)
+      } else {
+        next.add(riderId)
+      }
+      return next
+    })
+  }
 
   const handleSelectBike = (rider: Rider, bikeKind: BikeKind) => {
     setSelectedRider(rider)
@@ -105,61 +113,24 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      {/* Constrained content wrapper */}
-      <div className="flex-1 overflow-auto scroll-container">
-        <div className="max-w-md mx-auto px-4 pt-4 pb-28 safe-top safe-bottom">
-          {/* Header */}
-          <h1 className="text-[28px] font-bold tracking-tight mb-4">Bikes</h1>
+      {/* Fixed Header + Sticky Chips */}
+      <div className="shrink-0 safe-top bg-background">
+        <div className="max-w-md mx-auto px-4 pt-3 pb-1">
+          <h1 className="text-[26px] font-bold tracking-tight">Bikes</h1>
+        </div>
 
-          {/* Quick Open Cards */}
-          <div className="space-y-2 mb-5">
-            {quickOpens ? (
-              quickOpens.map((item) => (
-                <button
-                  key={item.riderName}
-                  onClick={() => handleQuickOpen(item.riderName)}
-                  className="w-full flex items-center gap-3 p-3 min-h-[56px] rounded-2xl bg-card border border-border/50 active:bg-muted transition-colors"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0">
-                    <span className="text-[17px] font-semibold">
-                      {item.riderName.charAt(0)}
-                    </span>
-                  </div>
-                  <div className="flex-1 text-left min-w-0">
-                    <p className="text-[17px] font-medium truncate">{item.riderName}</p>
-                    <p className="text-[13px] text-muted-foreground">Race • Settings</p>
-                  </div>
-                  <ChevronRight className="h-5 w-5 text-muted-foreground/40 shrink-0" />
-                </button>
-              ))
-            ) : lastOpened ? (
-              <button
-                onClick={handleContinueLast}
-                className="w-full flex items-center gap-3 p-3 min-h-[56px] rounded-2xl bg-card border border-border/50 active:bg-muted transition-colors"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary shrink-0">
-                  <Clock className="h-5 w-5 text-muted-foreground" />
-                </div>
-                <div className="flex-1 text-left min-w-0">
-                  <p className="text-[17px] font-medium truncate">{lastOpened.riderName}</p>
-                  <p className="text-[13px] text-muted-foreground">{lastOpened.bikeKind} • {lastOpened.subTab}</p>
-                </div>
-                <ChevronRight className="h-5 w-5 text-muted-foreground/40 shrink-0" />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Rider Filter Chips */}
-          <div className="mb-4 -mx-4">
+        {/* Sticky Rider Filter Chips */}
+        <div className="bg-background/80 backdrop-blur-xl border-b border-border/30">
+          <div className="max-w-md mx-auto">
             <ScrollArea className="w-full whitespace-nowrap px-4">
-              <div className="flex gap-1.5 py-1">
+              <div className="flex gap-1.5 py-2">
                 <button
                   onClick={() => setFilterRider('all')}
                   className={cn(
-                    'px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors',
+                    'px-3 py-1 text-[13px] font-medium rounded-full transition-colors shrink-0',
                     filterRider === 'all'
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-secondary-foreground'
+                      : 'bg-secondary/80 text-secondary-foreground'
                   )}
                 >
                   All
@@ -169,10 +140,10 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                     key={rider.id}
                     onClick={() => setFilterRider(rider.id)}
                     className={cn(
-                      'px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors',
+                      'px-3 py-1 text-[13px] font-medium rounded-full transition-colors shrink-0',
                       filterRider === rider.id
                         ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-secondary-foreground'
+                        : 'bg-secondary/80 text-secondary-foreground'
                     )}
                   >
                     {rider.name}
@@ -182,40 +153,128 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
               <ScrollBar orientation="horizontal" className="invisible" />
             </ScrollArea>
           </div>
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-auto scroll-container">
+        <div className="max-w-md mx-auto px-4 pt-3 pb-28 safe-bottom">
+          {/* Quick Open Cards */}
+          {(quickOpens || lastOpened) && (
+            <div className="space-y-2 mb-4">
+              {quickOpens ? (
+                quickOpens.map((item) => {
+                  const rider = getQuickOpenRider(item.riderName)
+                  return (
+                    <button
+                      key={item.riderName}
+                      onClick={() => handleQuickOpen(item.riderName)}
+                      className="w-full flex items-center gap-3 p-3 min-h-[52px] rounded-2xl bg-card border border-border/40 active:bg-muted/50 transition-colors"
+                    >
+                      {rider?.photo ? (
+                        <img
+                          src={rider.photo}
+                          alt={item.riderName}
+                          className="h-9 w-9 rounded-full object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0">
+                          <span className="text-[15px] font-semibold">
+                            {item.riderName.charAt(0)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex-1 text-left min-w-0">
+                        <p className="text-[15px] font-medium truncate">{item.riderName}</p>
+                        <p className="text-[12px] text-muted-foreground">Race • Settings</p>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                    </button>
+                  )
+                })
+              ) : lastOpened ? (
+                <button
+                  onClick={handleContinueLast}
+                  className="w-full flex items-center gap-3 p-3 min-h-[52px] rounded-2xl bg-card border border-border/40 active:bg-muted/50 transition-colors"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary shrink-0">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-[15px] font-medium truncate">{lastOpened.riderName}</p>
+                    <p className="text-[12px] text-muted-foreground">{lastOpened.bikeKind} • {lastOpened.subTab}</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                </button>
+              ) : null}
+            </div>
+          )}
 
           {/* Bike List */}
           {ridersLoading ? (
             <div className="py-12 text-center">
-              <p className="text-[15px] text-muted-foreground">Loading...</p>
+              <p className="text-[14px] text-muted-foreground">Loading...</p>
             </div>
           ) : riders.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-[15px] text-muted-foreground">No riders found</p>
+              <p className="text-[14px] text-muted-foreground">No riders found</p>
             </div>
           ) : filterRider === 'all' ? (
-            /* All riders: single flat list */
-            <div className="rounded-xl bg-card overflow-hidden">
-              {allBikeRows.map(({ rider, bikeKind, isLastOpened }, index) => (
-                <button
-                  key={`${rider.id}-${bikeKind}`}
-                  onClick={() => handleSelectBike(rider, bikeKind)}
-                  className={cn(
-                    'w-full flex items-center px-4 py-3 min-h-[44px] active:bg-muted transition-colors',
-                    index > 0 && 'border-t border-border/50'
-                  )}
-                >
-                  <span className="flex-1 text-left text-[15px]">
-                    {rider.name} — {bikeKind}
-                  </span>
-                  {isLastOpened && (
-                    <span className="text-[12px] text-primary font-medium mr-2">Recent</span>
-                  )}
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
-                </button>
-              ))}
+            /* All riders: grouped by rider with Show more */
+            <div className="space-y-3">
+              {riders.map((rider) => {
+                const isExpanded = expandedRiders.has(rider.id)
+                const visibleBikes = isExpanded ? BIKE_KINDS : PRIMARY_BIKES
+
+                return (
+                  <div key={rider.id}>
+                    {/* Rider header */}
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider px-1 mb-1">
+                      {rider.name}
+                    </p>
+
+                    {/* Bike rows */}
+                    <div className="rounded-xl bg-card overflow-hidden">
+                      {visibleBikes.map((bikeKind, index) => {
+                        const isLastOpened = lastOpened?.riderId === rider.id && lastOpened?.bikeKind === bikeKind
+                        return (
+                          <button
+                            key={bikeKind}
+                            onClick={() => handleSelectBike(rider, bikeKind)}
+                            className={cn(
+                              'w-full flex items-center px-4 min-h-[48px] active:bg-muted/50 transition-colors',
+                              index > 0 && 'border-t border-border/30'
+                            )}
+                          >
+                            <span className="flex-1 text-left text-[15px]">{bikeKind}</span>
+                            {isLastOpened && (
+                              <span className="text-[11px] text-primary font-medium mr-2">Recent</span>
+                            )}
+                            <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
+                          </button>
+                        )
+                      })}
+
+                      {/* Show more / Show less toggle */}
+                      <button
+                        onClick={() => toggleExpanded(rider.id)}
+                        className="w-full flex items-center justify-center px-4 min-h-[40px] border-t border-border/30 active:bg-muted/50 transition-colors"
+                      >
+                        <span className="text-[13px] text-muted-foreground mr-1">
+                          {isExpanded ? 'Show less' : `${SECONDARY_BIKES.length} more`}
+                        </span>
+                        <ChevronDown className={cn(
+                          'h-3.5 w-3.5 text-muted-foreground/50 transition-transform',
+                          isExpanded && 'rotate-180'
+                        )} />
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           ) : (
-            /* Single rider selected: show bike kinds */
+            /* Single rider selected: show all bike kinds */
             <div className="rounded-xl bg-card overflow-hidden">
               {BIKE_KINDS.map((bikeKind, index) => {
                 const rider = filteredRiders[0]
@@ -226,15 +285,15 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                     key={bikeKind}
                     onClick={() => handleSelectBike(rider, bikeKind)}
                     className={cn(
-                      'w-full flex items-center px-4 py-3 min-h-[44px] active:bg-muted transition-colors',
-                      index > 0 && 'border-t border-border/50'
+                      'w-full flex items-center px-4 min-h-[48px] active:bg-muted/50 transition-colors',
+                      index > 0 && 'border-t border-border/30'
                     )}
                   >
                     <span className="flex-1 text-left text-[15px]">{bikeKind}</span>
                     {isLastOpened && (
-                      <span className="text-[12px] text-primary font-medium mr-2">Recent</span>
+                      <span className="text-[11px] text-primary font-medium mr-2">Recent</span>
                     )}
-                    <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
                   </button>
                 )
               })}
