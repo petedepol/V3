@@ -8,8 +8,8 @@ import { BIKE_KINDS, MECHANIC_QUICK_OPENS, type BikeKind, type Rider } from '@/t
 import { ChevronRight, ChevronDown, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const PRIMARY_BIKES: BikeKind[] = ['Race', 'Training']
-const SECONDARY_BIKES: BikeKind[] = ['E-bike', 'Road', 'CX']
+const PRIMARY_BIKES: BikeKind[] = ['Race']
+const SECONDARY_BIKES: BikeKind[] = ['Training', 'E-bike', 'Road', 'CX']
 
 interface BikesTabProps {
   onOpenWorkspace?: () => void
