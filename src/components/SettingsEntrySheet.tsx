@@ -173,25 +173,30 @@ export function SettingsEntrySheet({
                     <span className="text-[17px] text-primary">Copy to Form</span>
                   </div>
                 </button>
+              </div>
+            </div>
 
-                {isAdmin && onEdit && (
-                  <button
-                    onClick={onEdit}
-                    className="ios-row w-full border-t border-separator"
-                  >
-                    <div className="flex items-center gap-3 flex-1">
-                      <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center">
-                        <Pencil className="h-4 w-4 text-muted-foreground" />
+            {/* Admin-only: Edit & Delete */}
+            {isAdmin && (
+              <div>
+                <p className="ios-section-header px-0">Admin</p>
+                <div className="ios-card-group">
+                  {onEdit && (
+                    <button
+                      onClick={onEdit}
+                      className="ios-row w-full"
+                    >
+                      <div className="flex items-center gap-3 flex-1">
+                        <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center">
+                          <Pencil className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <span className="text-[17px]">Edit Entry</span>
                       </div>
-                      <span className="text-[17px]">Edit Entry</span>
-                    </div>
-                  </button>
-                )}
-
-                {isAdmin && (
+                    </button>
+                  )}
                   <button
                     onClick={onDelete}
-                    className="ios-row w-full border-t border-separator"
+                    className={cn('ios-row w-full', onEdit && 'border-t border-separator')}
                   >
                     <div className="flex items-center gap-3 flex-1">
                       <div className="h-8 w-8 rounded-lg bg-destructive/10 flex items-center justify-center">
@@ -200,11 +205,11 @@ export function SettingsEntrySheet({
                       <span className="text-[17px] text-destructive">Delete Entry</span>
                     </div>
                   </button>
-                )}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Mark as Race Toggle - at bottom */}
+            {/* Mark as Race Toggle - at very bottom */}
             <div>
               <div className="ios-card-group">
                 <button
@@ -214,21 +219,21 @@ export function SettingsEntrySheet({
                   <div className="flex items-center gap-3 flex-1">
                     <div className={cn(
                       'h-8 w-8 rounded-lg flex items-center justify-center',
-                      entry.is_race ? 'bg-yellow-500/20' : 'bg-secondary'
+                      entry.is_race ? 'bg-amber-500/15' : 'bg-secondary'
                     )}>
                       <Star className={cn(
                         'h-4 w-4',
-                        entry.is_race ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'
+                        entry.is_race ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground'
                       )} />
                     </div>
                     <span className="text-[17px]">Race Settings</span>
                   </div>
                   <div className={cn(
                     'h-7 w-12 rounded-full transition-colors relative',
-                    entry.is_race ? 'bg-yellow-500' : 'bg-secondary'
+                    entry.is_race ? 'bg-amber-500' : 'bg-secondary'
                   )}>
                     <div className={cn(
-                      'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform',
+                      'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform',
                       entry.is_race ? 'translate-x-5' : 'translate-x-0.5'
                     )} />
                   </div>

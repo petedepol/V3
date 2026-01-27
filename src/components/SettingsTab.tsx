@@ -141,11 +141,8 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
     <div className="pb-40">
       {/* iOS-style compact header */}
       <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-xl border-b border-separator/50">
-        <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center justify-center px-4 py-3">
           <h1 className="text-[17px] font-semibold tracking-tight">Settings</h1>
-          <span className="px-2.5 py-1 text-[11px] font-medium tracking-wide uppercase bg-primary/10 text-primary rounded-full">
-            UX test
-          </span>
         </div>
       </div>
 
@@ -629,7 +626,7 @@ function HistoryRow({
     })
   }
 
-  // Render a single field cell with value and optional prev
+  // Render a single field cell with value and prev below (muted)
   const renderCell = (
     key: keyof SettingsSetup,
     label: string,
@@ -642,19 +639,17 @@ function HistoryRow({
     const hasPrev = prevValue != null && prevValue !== ''
 
     return (
-      <div key={key} className="flex flex-col gap-0.5">
-        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
+      <div key={key} className="flex flex-col">
+        <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">{label}</span>
         <span className={cn(
-          'text-[14px] leading-tight',
-          hasChanged && hasValue ? 'text-primary font-medium' : 'text-foreground/80'
+          'text-[15px] tabular-nums',
+          hasChanged && hasValue ? 'text-sky-600 dark:text-sky-400' : 'text-foreground'
         )}>
           {hasValue ? `${displayValue(value)}${unit ? ` ${unit}` : ''}` : '—'}
         </span>
-        {hasChanged && hasPrev && (
-          <span className="text-[10px] text-muted-foreground/40">
-            was {displayValue(prevValue)}{unit ? ` ${unit}` : ''}
-          </span>
-        )}
+        <span className="text-[11px] text-muted-foreground/40 h-4">
+          {hasPrev ? `${displayValue(prevValue)}${unit ? ` ${unit}` : ''}` : ''}
+        </span>
       </div>
     )
   }
@@ -676,83 +671,65 @@ function HistoryRow({
     const hasPrevPsi = prevPsi != null && prevPsi !== ''
     const hasPrevReb = prevReb != null && prevReb !== ''
 
-    if (!hasPsi && !hasReb) return null
-
     return (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
-        <div className="flex items-baseline gap-1">
-          {hasPsi && (
-            <span className={cn('text-[14px] leading-tight', psiChanged ? 'text-primary font-medium' : 'text-foreground/80')}>
-              {displayValue(psi)} PSI
-            </span>
-          )}
-          {hasPsi && hasReb && <span className="text-muted-foreground/30">/</span>}
-          {hasReb && (
-            <span className={cn('text-[14px] leading-tight', rebChanged ? 'text-primary font-medium' : 'text-foreground/80')}>
-              {displayValue(reb)} reb
-            </span>
-          )}
-        </div>
-        {(psiChanged && hasPrevPsi) || (rebChanged && hasPrevReb) ? (
-          <span className="text-[10px] text-muted-foreground/40">
-            was {hasPrevPsi ? `${displayValue(prevPsi)} PSI` : ''}
-            {hasPrevPsi && hasPrevReb ? ' / ' : ''}
-            {hasPrevReb ? `${displayValue(prevReb)} reb` : ''}
+      <div className="flex flex-col">
+        <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">{label}</span>
+        <div className="flex items-baseline gap-1.5">
+          <span className={cn(
+            'text-[15px] tabular-nums',
+            psiChanged && hasPsi ? 'text-sky-600 dark:text-sky-400' : 'text-foreground'
+          )}>
+            {hasPsi ? `${displayValue(psi)}` : '—'}
           </span>
-        ) : null}
+          <span className="text-[11px] text-muted-foreground/40">/</span>
+          <span className={cn(
+            'text-[15px] tabular-nums',
+            rebChanged && hasReb ? 'text-sky-600 dark:text-sky-400' : 'text-foreground'
+          )}>
+            {hasReb ? `${displayValue(reb)}` : '—'}
+          </span>
+        </div>
+        <span className="text-[11px] text-muted-foreground/40 h-4">
+          {(hasPrevPsi || hasPrevReb) ? `${hasPrevPsi ? displayValue(prevPsi) : '—'} / ${hasPrevReb ? displayValue(prevReb) : '—'}` : ''}
+        </span>
       </div>
     )
   }
-
-  // Check if notes exist for preview
-  const notes = setup.notes as string | undefined
-  const hasNotes = notes && notes.trim().length > 0
 
   return (
     <button
       onClick={onPress}
       className={cn(
-        'w-full text-left px-4 py-3.5 flex flex-col gap-2.5 active:bg-secondary/50 transition-colors',
-        !isFirst && 'border-t border-separator/60'
+        'w-full text-left px-4 py-3 active:bg-secondary/50 transition-colors',
+        !isFirst && 'border-t border-separator/50'
       )}
     >
-      {/* Header row - iOS-style with date prominent */}
-      <div className="flex items-center justify-between w-full">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[15px] font-semibold text-foreground">{formatDate(entry.created_at)}</span>
-          <span className="text-[13px] text-muted-foreground/70">{formatTime(entry.created_at)}</span>
-        </div>
+      {/* Header row */}
+      <div className="flex items-center justify-between w-full mb-2.5">
         <div className="flex items-center gap-2">
+          <span className="text-[14px] font-medium text-foreground">{formatDate(entry.created_at)}</span>
+          <span className="text-[12px] text-muted-foreground/60">{formatTime(entry.created_at)}</span>
           {mechanicName && (
-            <span className="text-[12px] text-muted-foreground/50">{mechanicName}</span>
+            <span className="text-[11px] text-muted-foreground/40">• {mechanicName}</span>
           )}
+        </div>
+        <div className="flex items-center gap-1.5">
           {entry.is_race && (
-            <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400">
-              <Star className="h-3 w-3 fill-current" />
-              <span className="text-[10px] font-semibold uppercase tracking-wide">Race</span>
-            </span>
+            <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
           )}
           <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
         </div>
       </div>
 
-      {/* Compact 2-column grid - tighter iOS-native feel */}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+      {/* Compact 2-column grid */}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1">
         {renderCell('front_tyre', 'Front Tyre')}
         {renderCell('rear_tyre', 'Rear Tyre')}
-        {renderCell('front_pressure', 'Front', 'PSI')}
-        {renderCell('rear_pressure', 'Rear', 'PSI')}
-        {renderCombo('fork_pressure', 'fork_rebound', 'Fork')}
-        {renderCombo('shock_pressure', 'shock_rebound', 'Shock')}
+        {renderCell('front_pressure', 'Front PSI', 'PSI')}
+        {renderCell('rear_pressure', 'Rear PSI', 'PSI')}
+        {renderCombo('fork_pressure', 'fork_rebound', 'Fork PSI / Reb')}
+        {renderCombo('shock_pressure', 'shock_rebound', 'Shock PSI / Reb')}
       </div>
-
-      {/* Notes preview - subtle */}
-      {hasNotes && (
-        <p className="text-[12px] text-muted-foreground/50 line-clamp-1 mt-0.5">
-          "{notes}"
-        </p>
-      )}
     </button>
   )
 }
