@@ -16,8 +16,8 @@ const tabs: { id: TabId; label: string; icon: typeof Calendar }[] = [
 
 export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 tab-bar safe-bottom">
-      <div className="flex items-center justify-around pt-2 pb-1">
+    <nav className="bikes-tab-bar safe-bottom">
+      <div className="flex items-center justify-around h-full">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -26,23 +26,25 @@ export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                'flex flex-col items-center justify-center flex-1 py-1 gap-0.5',
-                'tap-target transition-colors active:opacity-60',
-                isActive
-                  ? 'text-primary'
-                  : 'text-muted-foreground'
+                'bikes-tab-item tap-target',
+                isActive && 'bikes-tab-item-active'
               )}
             >
-              <Icon
-                className={cn(
-                  'h-6 w-6 transition-transform',
-                  isActive && 'scale-105'
-                )}
-                strokeWidth={isActive ? 2.5 : 1.5}
-              />
+              <div className={cn(
+                'bikes-tab-icon-wrapper',
+                isActive && 'bikes-tab-icon-wrapper-active'
+              )}>
+                <Icon
+                  className={cn(
+                    'h-5 w-5 transition-all',
+                    isActive ? 'text-lime-700' : 'text-gray-400'
+                  )}
+                  strokeWidth={isActive ? 2.5 : 1.8}
+                />
+              </div>
               <span className={cn(
-                'text-[10px]',
-                isActive ? 'font-semibold' : 'font-medium'
+                'bikes-tab-label',
+                isActive ? 'text-lime-700 font-semibold' : 'text-gray-400 font-medium'
               )}>
                 {tab.label}
               </span>
