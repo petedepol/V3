@@ -16,6 +16,7 @@ interface UseSettingsReturn {
   error: Error | null
   savedEventContext: string
   saveSettings: (setup: SettingsSetup, eventContext: string) => Promise<{ error: Error | null }>
+  updateEntry: (id: string, setup: SettingsSetup, eventContext: string) => Promise<{ error: Error | null }>
   updateFlags: (id: string, isRace: boolean, isFinal: boolean) => Promise<{ error: Error | null }>
   deleteEntry: (id: string) => Promise<{ error: Error | null }>
   refetch: () => Promise<void>
@@ -107,6 +108,49 @@ export function useSettings({ riderName, bikeKind }: UseSettingsParams): UseSett
     }
   }, [riderName, bikeKind, allowedUser, fetchEntries])
 
+  const updateEntry = useCallback(async (
+    id: string,
+    setup: SettingsSetup,
+    eventContext: string
+  ): Promise<{ error: Error | null }> => {
+    const mechanicName = allowedUser?.name || 'Unknown'
+
+    try {
+      // Get existing entry to preserve flags
+      const existing = entries.find(e => e.id === id)
+      if (!existing) {
+        return { error: new Error('Entry not found') }
+      }
+
+      const fullSpec: SettingsFullSpec = {
+        kind: 'settings_mtb',
+        setup,
+        event_context: eventContext,
+        mechanic_name: mechanicName,
+      }
+
+      const { error: updateError } = await supabase
+        .from('bike_measurements')
+        .update({
+          full_spec: fullSpec,
+          mechanic: mechanicName,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+
+      if (updateError) throw updateError
+
+      // Update local state
+      setEntries(prev => prev.map(entry =>
+        entry.id === id ? { ...entry, full_spec: fullSpec, mechanic: mechanicName } : entry
+      ))
+
+      return { error: null }
+    } catch (err) {
+      return { error: err as Error }
+    }
+  }, [allowedUser, entries])
+
   const updateFlags = useCallback(async (
     id: string,
     isRace: boolean,
@@ -155,6 +199,7 @@ export function useSettings({ riderName, bikeKind }: UseSettingsParams): UseSett
     error,
     savedEventContext,
     saveSettings,
+    updateEntry,
     updateFlags,
     deleteEntry,
     refetch: fetchEntries,

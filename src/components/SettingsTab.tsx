@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSettings, filterThisWeek, getChangedFields, getEntrySetup, getEntryEventContext, getEntryMechanicName } from '@/hooks/useSettings'
 import { SettingsEntrySheet } from '@/components/SettingsEntrySheet'
+import { EditEntrySheet } from '@/components/EditEntrySheet'
 import {
   SETTINGS_MAIN_FIELDS,
   SETTINGS_ADVANCED_FIELDS,
@@ -32,6 +33,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
     loading,
     savedEventContext,
     saveSettings,
+    updateEntry,
     updateFlags,
     deleteEntry,
   } = useSettings({ riderName: rider.name, bikeKind })
@@ -46,6 +48,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
   // History state
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('recent')
   const [selectedEntry, setSelectedEntry] = useState<BikeMeasurement | null>(null)
+  const [editingEntry, setEditingEntry] = useState<BikeMeasurement | null>(null)
 
   // Filtered entries for display
   const displayedEntries = useMemo(() => {
@@ -98,6 +101,16 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
   const handleDelete = async (entry: BikeMeasurement) => {
     await deleteEntry(entry.id)
     setSelectedEntry(null)
+  }
+
+  const handleEdit = (entry: BikeMeasurement) => {
+    setSelectedEntry(null)
+    setEditingEntry(entry)
+  }
+
+  const handleUpdateEntry = async (setup: SettingsSetup, eventContext: string) => {
+    if (!editingEntry) return { error: new Error('No entry selected') }
+    return updateEntry(editingEntry.id, setup, eventContext)
   }
 
   // Pre-fill form from an entry
@@ -552,8 +565,18 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
         onToggleRace={() => selectedEntry && handleToggleRace(selectedEntry)}
         onCopy={() => selectedEntry && handleCopyFromEntry(selectedEntry)}
         onDelete={() => selectedEntry && handleDelete(selectedEntry)}
+        onEdit={() => selectedEntry && handleEdit(selectedEntry)}
         isAdmin={isAdmin}
       />
+
+      {/* Edit Entry Sheet (admin only) */}
+      {isAdmin && (
+        <EditEntrySheet
+          entry={editingEntry}
+          onClose={() => setEditingEntry(null)}
+          onSave={handleUpdateEntry}
+        />
+      )}
     </div>
   )
 }
