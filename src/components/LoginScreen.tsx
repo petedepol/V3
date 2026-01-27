@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Surface } from '@/components/ui/surface'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Bike } from 'lucide-react'
 
@@ -48,11 +49,11 @@ export function LoginScreen() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="h-20 w-20 rounded-2xl bg-primary flex items-center justify-center mb-4">
+          <div className="h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/90 to-primary flex items-center justify-center mb-4 shadow-lg shadow-primary/25">
             <Bike className="h-10 w-10 text-primary-foreground" />
           </div>
           <h1 className="text-[28px] font-bold">V3 Bike Manager</h1>
-          <p className="text-[15px] text-muted-foreground mt-1">
+          <p className="text-[15px] text-muted-foreground/70 mt-1">
             {step === 'email'
               ? 'Sign in to continue'
               : 'Enter verification code'}
@@ -60,11 +61,11 @@ export function LoginScreen() {
         </div>
 
         {/* Form */}
-        <div className="ios-card-group p-4">
+        <Surface className="p-5">
           {step === 'email' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="email" className="text-[13px] text-muted-foreground uppercase tracking-wide px-1">
+                <label htmlFor="email" className="section-label px-1">
                   Email
                 </label>
                 <Input
@@ -88,7 +89,7 @@ export function LoginScreen() {
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="otp" className="text-[13px] text-muted-foreground uppercase tracking-wide px-1">
+                <label htmlFor="otp" className="section-label px-1">
                   Verification Code
                 </label>
                 <Input
@@ -103,7 +104,7 @@ export function LoginScreen() {
                   autoComplete="one-time-code"
                   className="h-12 text-[17px] text-center tracking-[0.5em] font-mono"
                 />
-                <p className="text-[13px] text-muted-foreground px-1">
+                <p className="text-[13px] text-muted-foreground/60 px-1">
                   Code sent to {email}
                 </p>
               </div>
@@ -127,7 +128,7 @@ export function LoginScreen() {
               </Button>
             </form>
           )}
-        </div>
+        </Surface>
       </div>
     </div>
   )

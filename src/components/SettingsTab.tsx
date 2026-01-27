@@ -3,6 +3,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useSettings, filterThisWeek, getChangedFields, getEntrySetup, getEntryMechanicName } from '@/hooks/useSettings'
 import { SettingsEntrySheet } from '@/components/SettingsEntrySheet'
 import { EditEntrySheet } from '@/components/EditEntrySheet'
+import { Surface } from '@/components/ui/surface'
+import { Badge } from '@/components/ui/badge'
+import { StickyActionBar } from '@/components/ui/sticky-action-bar'
+import { Button } from '@/components/ui/button'
 import {
   SETTINGS_MAIN_FIELDS,
   SETTINGS_ADVANCED_FIELDS,
@@ -128,14 +132,14 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
   if (loading) {
     return (
       <div className="p-4">
-        <div className="settings-card">
+        <Surface className="p-0">
           <div className="flex items-center justify-center py-12">
             <div className="flex items-center gap-3">
-              <Gauge className="h-5 w-5 text-muted-foreground/50 animate-pulse" />
+              <Gauge className="h-5 w-5 text-primary/40 animate-pulse" />
               <span className="text-[15px] text-muted-foreground/70">Loading settings...</span>
             </div>
           </div>
-        </div>
+        </Surface>
       </div>
     )
   }
@@ -147,7 +151,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
         <div className="flex items-center justify-between px-5 py-4">
           <h1 className="text-[22px] font-semibold tracking-tight">Settings</h1>
           <div className="flex items-center gap-2">
-            <Gauge className="h-4 w-4 text-muted-foreground/40" />
+            <Gauge className="h-4 w-4 text-primary/40" />
             <span className="text-[13px] text-muted-foreground/60 font-medium">PSI</span>
           </div>
         </div>
@@ -156,8 +160,8 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
       <div className="px-4 space-y-5">
         {/* Event / Location field */}
         <div>
-          <p className="settings-label">Event / Location</p>
-          <div className="settings-card">
+          <p className="section-label">Event / Location</p>
+          <Surface>
             <input
               type="text"
               value={eventContext}
@@ -165,17 +169,17 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
               placeholder="e.g. World Cup Leogang"
               className="w-full bg-transparent text-[16px] outline-none placeholder:text-muted-foreground/40 px-4 py-3.5"
             />
-          </div>
+          </Surface>
         </div>
 
         {/* Tyre Pressure - Primary Section */}
         <div>
-          <p className="settings-label">Tyre Pressure</p>
-          <div className="settings-card overflow-hidden">
+          <p className="section-label">Tyre Pressure</p>
+          <Surface variant="grouped">
             <div className="grid grid-cols-2">
               <div className="p-4 border-r border-separator/30">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Front</span>
+                  <span className="field-label">Front</span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <input
@@ -186,12 +190,12 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0.0"
                     className="bg-transparent text-[28px] font-semibold tracking-tight outline-none placeholder:text-muted-foreground/20 w-20"
                   />
-                  <span className="text-[14px] text-muted-foreground/50 font-medium">PSI</span>
+                  <span className="field-unit">PSI</span>
                 </div>
               </div>
               <div className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Rear</span>
+                  <span className="field-label">Rear</span>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <input
@@ -202,20 +206,20 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0.0"
                     className="bg-transparent text-[28px] font-semibold tracking-tight outline-none placeholder:text-muted-foreground/20 w-20"
                   />
-                  <span className="text-[14px] text-muted-foreground/50 font-medium">PSI</span>
+                  <span className="field-unit">PSI</span>
                 </div>
               </div>
             </div>
-          </div>
+          </Surface>
         </div>
 
         {/* Tyres */}
         <div>
-          <p className="settings-label">Tyres</p>
-          <div className="settings-card overflow-hidden">
+          <p className="section-label">Tyres</p>
+          <Surface variant="grouped">
             <div className="grid grid-cols-2">
               <div className="p-4 border-r border-separator/30">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Front</span>
+                <span className="field-label">Front</span>
                 <input
                   type="text"
                   value={formData.front_tyre ?? ''}
@@ -225,7 +229,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                 />
               </div>
               <div className="p-4">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Rear</span>
+                <span className="field-label">Rear</span>
                 <input
                   type="text"
                   value={formData.rear_tyre ?? ''}
@@ -235,16 +239,16 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                 />
               </div>
             </div>
-          </div>
+          </Surface>
         </div>
 
         {/* Fork Settings */}
         <div>
-          <p className="settings-label">Fork</p>
-          <div className="settings-card overflow-hidden">
+          <p className="section-label">Fork</p>
+          <Surface variant="grouped">
             <div className="grid grid-cols-2">
               <div className="p-4 border-r border-separator/30">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Pressure</span>
+                <span className="field-label">Pressure</span>
                 <div className="flex items-baseline gap-1.5 mt-1.5">
                   <input
                     type="text"
@@ -254,11 +258,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0"
                     className="bg-transparent text-[20px] font-semibold outline-none placeholder:text-muted-foreground/20 w-14"
                   />
-                  <span className="text-[13px] text-muted-foreground/50">PSI</span>
+                  <span className="field-unit">PSI</span>
                 </div>
               </div>
               <div className="p-4">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Rebound</span>
+                <span className="field-label">Rebound</span>
                 <div className="flex items-baseline gap-1.5 mt-1.5">
                   <input
                     type="text"
@@ -268,20 +272,20 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0"
                     className="bg-transparent text-[20px] font-semibold outline-none placeholder:text-muted-foreground/20 w-14"
                   />
-                  <span className="text-[13px] text-muted-foreground/50">clicks</span>
+                  <span className="field-unit">clicks</span>
                 </div>
               </div>
             </div>
-          </div>
+          </Surface>
         </div>
 
         {/* Shock Settings */}
         <div>
-          <p className="settings-label">Shock</p>
-          <div className="settings-card overflow-hidden">
+          <p className="section-label">Shock</p>
+          <Surface variant="grouped">
             <div className="grid grid-cols-2">
               <div className="p-4 border-r border-separator/30">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Pressure</span>
+                <span className="field-label">Pressure</span>
                 <div className="flex items-baseline gap-1.5 mt-1.5">
                   <input
                     type="text"
@@ -291,11 +295,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0"
                     className="bg-transparent text-[20px] font-semibold outline-none placeholder:text-muted-foreground/20 w-14"
                   />
-                  <span className="text-[13px] text-muted-foreground/50">PSI</span>
+                  <span className="field-unit">PSI</span>
                 </div>
               </div>
               <div className="p-4">
-                <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Rebound</span>
+                <span className="field-label">Rebound</span>
                 <div className="flex items-baseline gap-1.5 mt-1.5">
                   <input
                     type="text"
@@ -305,11 +309,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     placeholder="0"
                     className="bg-transparent text-[20px] font-semibold outline-none placeholder:text-muted-foreground/20 w-14"
                   />
-                  <span className="text-[13px] text-muted-foreground/50">clicks</span>
+                  <span className="field-unit">clicks</span>
                 </div>
               </div>
             </div>
-          </div>
+          </Surface>
         </div>
 
         {/* Advanced Section (Collapsible) */}
@@ -334,11 +338,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
             <div className="space-y-5 mt-3 animate-fade-in">
               {/* Compression settings */}
               <div>
-                <p className="settings-label">Compression</p>
-                <div className="settings-card overflow-hidden">
+                <p className="section-label">Compression</p>
+                <Surface variant="grouped">
                   <div className="grid grid-cols-2">
                     <div className="p-4 border-r border-b border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Fork HSC</span>
+                      <span className="field-label">Fork HSC</span>
                       <div className="flex items-baseline gap-1.5 mt-1.5">
                         <input
                           type="text"
@@ -348,11 +352,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-12"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">clicks</span>
+                        <span className="field-unit">clicks</span>
                       </div>
                     </div>
                     <div className="p-4 border-b border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Fork LSC</span>
+                      <span className="field-label">Fork LSC</span>
                       <div className="flex items-baseline gap-1.5 mt-1.5">
                         <input
                           type="text"
@@ -362,11 +366,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-12"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">clicks</span>
+                        <span className="field-unit">clicks</span>
                       </div>
                     </div>
                     <div className="p-4 border-r border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Shock HSC</span>
+                      <span className="field-label">Shock HSC</span>
                       <div className="flex items-baseline gap-1.5 mt-1.5">
                         <input
                           type="text"
@@ -376,11 +380,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-12"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">clicks</span>
+                        <span className="field-unit">clicks</span>
                       </div>
                     </div>
                     <div className="p-4">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Shock LSC</span>
+                      <span className="field-label">Shock LSC</span>
                       <div className="flex items-baseline gap-1.5 mt-1.5">
                         <input
                           type="text"
@@ -390,20 +394,20 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-12"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">clicks</span>
+                        <span className="field-unit">clicks</span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </Surface>
               </div>
 
               {/* Volume spacers */}
               <div>
-                <p className="settings-label">Volume</p>
-                <div className="settings-card overflow-hidden">
+                <p className="section-label">Volume</p>
+                <Surface variant="grouped">
                   <div className="grid grid-cols-2">
                     <div className="p-4 border-r border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Fork Tokens</span>
+                      <span className="field-label">Fork Tokens</span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -414,7 +418,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                       />
                     </div>
                     <div className="p-4">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Shock Spacers</span>
+                      <span className="field-label">Shock Spacers</span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -425,16 +429,16 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                       />
                     </div>
                   </div>
-                </div>
+                </Surface>
               </div>
 
               {/* Fit settings */}
               <div>
-                <p className="settings-label">Fit</p>
-                <div className="settings-card overflow-hidden">
+                <p className="section-label">Fit</p>
+                <Surface variant="grouped">
                   <div className="grid grid-cols-3">
                     <div className="p-4 border-r border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Bar Height</span>
+                      <span className="field-label">Bar Height</span>
                       <div className="flex items-baseline gap-1 mt-1.5">
                         <input
                           type="text"
@@ -444,11 +448,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-10"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">mm</span>
+                        <span className="field-unit">mm</span>
                       </div>
                     </div>
                     <div className="p-4 border-r border-separator/30">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Stem</span>
+                      <span className="field-label">Stem</span>
                       <div className="flex items-baseline gap-1 mt-1.5">
                         <input
                           type="text"
@@ -458,11 +462,11 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-10"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">mm</span>
+                        <span className="field-unit">mm</span>
                       </div>
                     </div>
                     <div className="p-4">
-                      <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">Saddle</span>
+                      <span className="field-label">Saddle</span>
                       <div className="flex items-baseline gap-1 mt-1.5">
                         <input
                           type="text"
@@ -472,17 +476,17 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                           placeholder="0"
                           className="bg-transparent text-[18px] font-semibold outline-none placeholder:text-muted-foreground/20 w-10"
                         />
-                        <span className="text-[12px] text-muted-foreground/50">mm</span>
+                        <span className="field-unit">mm</span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </Surface>
               </div>
 
               {/* Notes field */}
               <div>
-                <p className="settings-label">Notes</p>
-                <div className="settings-card">
+                <p className="section-label">Notes</p>
+                <Surface>
                   <textarea
                     value={formData.notes}
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
@@ -490,36 +494,32 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                     rows={3}
                     className="w-full bg-transparent text-[15px] outline-none resize-none placeholder:text-muted-foreground/30 px-4 py-3"
                   />
-                </div>
+                </Surface>
               </div>
             </div>
           )}
         </div>
 
         {/* Sticky Save Button */}
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background to-transparent pt-8 safe-area-bottom">
+        <StickyActionBar>
           {saveError && (
             <p className="text-[13px] text-destructive mb-2 px-1">{saveError}</p>
           )}
-          <button
+          <Button
             onClick={handleSave}
             disabled={saving}
-            className={cn(
-              'w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl font-semibold text-[17px] transition-all shadow-lg',
-              saving
-                ? 'bg-primary/50 text-primary-foreground/50'
-                : 'bg-primary text-primary-foreground active:scale-[0.98] active:opacity-90'
-            )}
+            size="lg"
+            className="w-full"
           >
             <Save className="h-5 w-5" />
             {saving ? 'Saving...' : 'Save Settings'}
-          </button>
-        </div>
+          </Button>
+        </StickyActionBar>
 
         {/* History Section */}
         <div className="pt-2">
           <div className="flex items-center justify-between mb-3">
-            <p className="settings-label pb-0">History</p>
+            <p className="section-label pb-0">History</p>
             <div className="flex gap-1.5">
               <button
                 onClick={() => setHistoryFilter('recent')}
@@ -527,7 +527,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                   'px-3.5 py-1.5 text-[12px] font-semibold rounded-full transition-all',
                   historyFilter === 'recent'
                     ? 'bg-foreground text-background'
-                    : 'bg-secondary/80 text-muted-foreground hover:bg-secondary'
+                    : 'bg-secondary text-muted-foreground hover:bg-muted'
                 )}
               >
                 Recent
@@ -538,7 +538,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                   'px-3.5 py-1.5 text-[12px] font-semibold rounded-full transition-all flex items-center gap-1.5',
                   historyFilter === 'week'
                     ? 'bg-foreground text-background'
-                    : 'bg-secondary/80 text-muted-foreground hover:bg-secondary'
+                    : 'bg-secondary text-muted-foreground hover:bg-muted'
                 )}
               >
                 <Calendar className="h-3 w-3" />
@@ -548,7 +548,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
           </div>
 
           {displayedEntries.length === 0 ? (
-            <div className="settings-card">
+            <Surface>
               <div className="flex flex-col items-center justify-center py-12 gap-2">
                 <Gauge className="h-8 w-8 text-muted-foreground/20" />
                 <span className="text-[15px] text-muted-foreground/50">No entries yet</span>
@@ -556,7 +556,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
                   {historyFilter === 'week' ? 'Nothing recorded this week' : 'Save settings to see history'}
                 </span>
               </div>
-            </div>
+            </Surface>
           ) : (
             <div className="space-y-3">
               {displayedEntries.map((entry, index) => {
@@ -650,19 +650,19 @@ function HistoryCard({
     const hasPrev = prevValue != null && prevValue !== ''
 
     return (
-      <div key={key} className="flex flex-col">
-        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
+      <div key={key} className="tile">
+        <span className="tile-label">{label}</span>
         <div className="flex items-baseline gap-1">
           <span className={cn(
-            'text-[18px] font-semibold tabular-nums tracking-tight',
-            hasChanged && hasValue ? 'text-amber-500' : 'text-foreground'
+            'tile-value',
+            hasChanged && hasValue && 'tile-value-changed'
           )}>
             {hasValue ? displayValue(value) : '—'}
           </span>
-          {hasValue && <span className="text-[11px] text-muted-foreground/40">PSI</span>}
+          {hasValue && <span className="tile-unit">PSI</span>}
         </div>
         {hasPrev && (
-          <span className="text-[11px] text-muted-foreground/30 tabular-nums">
+          <span className="tile-prev">
             was {displayValue(prevValue)}
           </span>
         )}
@@ -688,25 +688,25 @@ function HistoryCard({
     const hasPrevReb = prevReb != null && prevReb !== ''
 
     return (
-      <div className="flex flex-col">
-        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
+      <div className="tile">
+        <span className="tile-label">{label}</span>
         <div className="flex items-baseline gap-1.5">
           <span className={cn(
-            'text-[18px] font-semibold tabular-nums tracking-tight',
-            psiChanged && hasPsi ? 'text-amber-500' : 'text-foreground'
+            'tile-value',
+            psiChanged && hasPsi && 'tile-value-changed'
           )}>
             {hasPsi ? displayValue(psi) : '—'}
           </span>
           <span className="text-[11px] text-muted-foreground/30">/</span>
           <span className={cn(
             'text-[15px] font-medium tabular-nums',
-            rebChanged && hasReb ? 'text-amber-500' : 'text-muted-foreground/70'
+            rebChanged && hasReb ? 'text-primary' : 'text-muted-foreground/70'
           )}>
             {hasReb ? displayValue(reb) : '—'}
           </span>
         </div>
         {(hasPrevPsi || hasPrevReb) && (
-          <span className="text-[11px] text-muted-foreground/30 tabular-nums">
+          <span className="tile-prev">
             was {hasPrevPsi ? displayValue(prevPsi) : '—'} / {hasPrevReb ? displayValue(prevReb) : '—'}
           </span>
         )}
@@ -717,35 +717,37 @@ function HistoryCard({
   return (
     <button
       onClick={onPress}
-      className="w-full text-left settings-card p-4 active:scale-[0.99] transition-transform"
+      className="w-full text-left"
     >
-      {/* Header row */}
-      <div className="flex items-center justify-between w-full mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-[14px] font-semibold text-foreground">{formatDate(entry.created_at)}</span>
-          <span className="text-[12px] text-muted-foreground/50">{formatTime(entry.created_at)}</span>
-          {mechanicName && (
-            <span className="text-[11px] text-muted-foreground/30 truncate max-w-[80px]">• {mechanicName}</span>
-          )}
+      <Surface className="p-4 active:scale-[0.99] transition-transform">
+        {/* Header row */}
+        <div className="flex items-center justify-between w-full mb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[14px] font-semibold text-foreground">{formatDate(entry.created_at)}</span>
+            <span className="text-[12px] text-muted-foreground/50">{formatTime(entry.created_at)}</span>
+            {mechanicName && (
+              <span className="text-[11px] text-muted-foreground/30 truncate max-w-[80px]">• {mechanicName}</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {entry.is_race && (
+              <Badge variant="primary">
+                <Star className="h-3 w-3 mr-1 fill-current" />
+                Race
+              </Badge>
+            )}
+            <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {entry.is_race && (
-            <div className="flex items-center gap-1 bg-amber-500/15 px-2 py-0.5 rounded-full">
-              <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
-              <span className="text-[10px] font-semibold text-amber-500 uppercase">Race</span>
-            </div>
-          )}
-          <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
-        </div>
-      </div>
 
-      {/* 2-column grid of key PSI values */}
-      <div className="grid grid-cols-2 gap-4">
-        {renderPsiCell('front_pressure', 'Front Tyre')}
-        {renderPsiCell('rear_pressure', 'Rear Tyre')}
-        {renderSuspensionCell('fork_pressure', 'fork_rebound', 'Fork')}
-        {renderSuspensionCell('shock_pressure', 'shock_rebound', 'Shock')}
-      </div>
+        {/* 2-column grid of key PSI values */}
+        <div className="grid grid-cols-2 gap-4">
+          {renderPsiCell('front_pressure', 'Front Tyre')}
+          {renderPsiCell('rear_pressure', 'Rear Tyre')}
+          {renderSuspensionCell('fork_pressure', 'fork_rebound', 'Fork')}
+          {renderSuspensionCell('shock_pressure', 'shock_rebound', 'Shock')}
+        </div>
+      </Surface>
     </button>
   )
 }

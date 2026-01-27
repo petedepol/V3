@@ -4,6 +4,8 @@ import { useRiders } from '@/hooks/useRiders'
 import { useLastOpened } from '@/hooks/useLastOpened'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { BikeWorkspace } from '@/components/BikeWorkspace'
+import { Badge } from '@/components/ui/badge'
+import { SectionHeader } from '@/components/ui/section-header'
 import { BIKE_KINDS, MECHANIC_QUICK_OPENS, type BikeKind, type Rider } from '@/types'
 import { ChevronRight, Bike, Star, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -102,16 +104,16 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
 
   return (
     <div className="bikes-landing flex flex-col h-full">
-      {/* Header with lime gradient background */}
+      {/* Header with gradient background */}
       <div className="shrink-0 safe-top bikes-header">
         <div className="max-w-md mx-auto px-5 pt-4 pb-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[13px] font-medium text-lime-800/60 uppercase tracking-wider">Mechanic Tools</p>
-              <h1 className="text-[32px] font-bold tracking-tight text-lime-950">Bikes</h1>
+              <p className="text-[13px] font-medium text-primary/60 uppercase tracking-wider">Mechanic Tools</p>
+              <h1 className="text-[32px] font-bold tracking-tight text-foreground">Bikes</h1>
             </div>
-            <div className="h-12 w-12 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center">
-              <Bike className="h-6 w-6 text-lime-700" />
+            <div className="h-12 w-12 rounded-2xl bg-card shadow-sm flex items-center justify-center">
+              <Bike className="h-6 w-6 text-primary" />
             </div>
           </div>
         </div>
@@ -154,17 +156,17 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
         <div className="max-w-md mx-auto px-5 pt-5 pb-32 safe-bottom">
           {ridersLoading ? (
             <div className="py-16 text-center">
-              <div className="h-10 w-10 rounded-full bg-lime-200 flex items-center justify-center mx-auto mb-3 animate-pulse">
-                <Bike className="h-5 w-5 text-lime-600" />
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3 animate-pulse">
+                <Bike className="h-5 w-5 text-primary/60" />
               </div>
-              <p className="text-[14px] text-lime-800/60">Loading riders...</p>
+              <p className="text-[14px] text-muted-foreground/60">Loading riders...</p>
             </div>
           ) : riders.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="h-12 w-12 rounded-full bg-lime-100 flex items-center justify-center mx-auto mb-3">
-                <Bike className="h-6 w-6 text-lime-400" />
+              <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                <Bike className="h-6 w-6 text-muted-foreground/40" />
               </div>
-              <p className="text-[15px] text-lime-800/60">No riders found</p>
+              <p className="text-[15px] text-muted-foreground/60">No riders found</p>
             </div>
           ) : filterRider === 'all' ? (
             /* "All" view: Quick Open cards + other riders */
@@ -172,12 +174,10 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
               {/* Quick Open Cards (favourite riders) */}
               {quickOpens.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-3 px-1">
-                    <Star className="h-4 w-4 text-amber-500" />
-                    <p className="text-[12px] font-semibold text-lime-800/70 uppercase tracking-wider">
-                      Quick Open
-                    </p>
-                  </div>
+                  <SectionHeader
+                    title="Quick Open"
+                    icon={<Star className="h-4 w-4 fill-primary/30" />}
+                  />
                   <div className="space-y-3">
                     {quickOpens.map((item, index) => {
                       const rider = getRiderByName(item.riderName)
@@ -185,7 +185,7 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                         <button
                           key={item.riderName}
                           onClick={() => handleQuickOpen(item.riderName)}
-                          className="bikes-card bikes-card-featured group"
+                          className="bikes-card bikes-card-featured group w-full text-left"
                           style={{ animationDelay: `${index * 50}ms` }}
                         >
                           <div className="flex items-center gap-4">
@@ -193,24 +193,24 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                               <img
                                 src={rider.photo}
                                 alt={item.riderName}
-                                className="h-14 w-14 rounded-2xl object-cover shrink-0 ring-2 ring-lime-200/50"
+                                className="h-14 w-14 rounded-2xl object-cover shrink-0 ring-2 ring-primary/10"
                               />
                             ) : (
-                              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-lime-400 to-lime-500 text-white shrink-0 shadow-sm">
+                              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/80 to-primary text-primary-foreground shrink-0 shadow-sm">
                                 <span className="text-[20px] font-bold">
                                   {item.riderName.charAt(0)}
                                 </span>
                               </div>
                             )}
                             <div className="flex-1 text-left min-w-0">
-                              <p className="text-[18px] font-semibold text-gray-900 truncate">{item.riderName}</p>
+                              <p className="text-[18px] font-semibold text-foreground truncate">{item.riderName}</p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="bikes-badge">Race Bike</span>
-                                <span className="text-[13px] text-gray-400">Settings</span>
+                                <Badge variant="accent">Race Bike</Badge>
+                                <span className="text-[13px] text-muted-foreground/50">Settings</span>
                               </div>
                             </div>
-                            <div className="h-10 w-10 rounded-xl bg-lime-50 flex items-center justify-center group-active:bg-lime-100 transition-colors">
-                              <ChevronRight className="h-5 w-5 text-lime-600" />
+                            <div className="h-10 w-10 rounded-xl bg-primary/5 flex items-center justify-center group-active:bg-primary/10 transition-colors">
+                              <ChevronRight className="h-5 w-5 text-primary/70" />
                             </div>
                           </div>
                         </button>
@@ -223,12 +223,10 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
               {/* Non-favourite riders */}
               {nonFavouriteRiders.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-3 px-1">
-                    <Clock className="h-4 w-4 text-gray-400" />
-                    <p className="text-[12px] font-semibold text-lime-800/70 uppercase tracking-wider">
-                      Other Riders
-                    </p>
-                  </div>
+                  <SectionHeader
+                    title="Other Riders"
+                    icon={<Clock className="h-4 w-4" />}
+                  />
                   <div className="bikes-card-list">
                     {nonFavouriteRiders.map((rider, index) => (
                       <button
@@ -247,20 +245,20 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                               className="h-9 w-9 rounded-xl object-cover shrink-0"
                             />
                           ) : (
-                            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center shrink-0">
-                              <span className="text-[14px] font-semibold text-gray-500">
+                            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center shrink-0">
+                              <span className="text-[14px] font-semibold text-muted-foreground">
                                 {rider.name.charAt(0)}
                               </span>
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <span className="text-[15px] font-medium text-gray-900 truncate block">
+                            <span className="text-[15px] font-medium text-foreground truncate block">
                               {rider.name}
                             </span>
-                            <span className="text-[12px] text-gray-400">Race Bike</span>
+                            <span className="text-[12px] text-muted-foreground/50">Race Bike</span>
                           </div>
                         </div>
-                        <ChevronRight className="h-4 w-4 text-gray-300 group-active:text-gray-400 transition-colors shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground/30 group-active:text-muted-foreground/50 transition-colors shrink-0" />
                       </button>
                     ))}
                   </div>
@@ -279,50 +277,48 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                         <img
                           src={getSelectedRider.photo}
                           alt={getSelectedRider.name}
-                          className="h-16 w-16 rounded-2xl object-cover ring-2 ring-lime-200/50"
+                          className="h-16 w-16 rounded-2xl object-cover ring-2 ring-primary/10"
                         />
                       ) : (
-                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-lime-400 to-lime-500 flex items-center justify-center">
-                          <span className="text-[24px] font-bold text-white">
+                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center">
+                          <span className="text-[24px] font-bold text-primary-foreground">
                             {getSelectedRider.name.charAt(0)}
                           </span>
                         </div>
                       )}
                       <div>
-                        <p className="text-[20px] font-bold text-gray-900">{getSelectedRider.name}</p>
-                        <p className="text-[13px] text-gray-400">{BIKE_KINDS.length} bikes available</p>
+                        <p className="text-[20px] font-bold text-foreground">{getSelectedRider.name}</p>
+                        <p className="text-[13px] text-muted-foreground/50">{BIKE_KINDS.length} bikes available</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Bike selection */}
-                  <div className="flex items-center gap-2 mb-3 px-1">
-                    <Bike className="h-4 w-4 text-lime-600" />
-                    <p className="text-[12px] font-semibold text-lime-800/70 uppercase tracking-wider">
-                      Select Bike
-                    </p>
-                  </div>
+                  <SectionHeader
+                    title="Select Bike"
+                    icon={<Bike className="h-4 w-4" />}
+                  />
 
                   {/* Race bike - always visible, featured */}
                   <button
                     onClick={() => handleSelectBike(getSelectedRider, 'Race')}
-                    className="bikes-card bikes-card-featured group mb-3"
+                    className="bikes-card bikes-card-featured group mb-3 w-full text-left"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-lime-400 to-lime-500 flex items-center justify-center shadow-sm">
-                        <Bike className="h-6 w-6 text-white" />
+                      <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/80 to-primary flex items-center justify-center shadow-sm">
+                        <Bike className="h-6 w-6 text-primary-foreground" />
                       </div>
                       <div className="flex-1 text-left">
-                        <p className="text-[17px] font-semibold text-gray-900">Race</p>
+                        <p className="text-[17px] font-semibold text-foreground">Race</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="bikes-badge">Primary</span>
+                          <Badge variant="accent">Primary</Badge>
                           {lastOpened?.riderId === getSelectedRider.id && lastOpened?.bikeKind === 'Race' && (
-                            <span className="text-[12px] text-lime-600 font-medium">Recently opened</span>
+                            <span className="text-[12px] text-primary font-medium">Recently opened</span>
                           )}
                         </div>
                       </div>
-                      <div className="h-10 w-10 rounded-xl bg-lime-50 flex items-center justify-center group-active:bg-lime-100 transition-colors">
-                        <ChevronRight className="h-5 w-5 text-lime-600" />
+                      <div className="h-10 w-10 rounded-xl bg-primary/5 flex items-center justify-center group-active:bg-primary/10 transition-colors">
+                        <ChevronRight className="h-5 w-5 text-primary/70" />
                       </div>
                     </div>
                   </button>
@@ -334,11 +330,11 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                         onClick={() => setShowOtherBikes(!showOtherBikes)}
                         className="w-full flex items-center justify-between px-1 py-2 mb-2"
                       >
-                        <span className="text-[12px] font-semibold text-gray-400 uppercase tracking-wider">
+                        <span className="text-[12px] font-semibold text-muted-foreground/50 uppercase tracking-wider">
                           Other Bikes ({BIKE_KINDS.length - 1})
                         </span>
                         <ChevronRight className={cn(
-                          'h-4 w-4 text-gray-300 transition-transform',
+                          'h-4 w-4 text-muted-foreground/30 transition-transform',
                           showOtherBikes && 'rotate-90'
                         )} />
                       </button>
@@ -357,15 +353,15 @@ export function BikesTab({ onOpenWorkspace }: BikesTabProps) {
                                 )}
                               >
                                 <div className="flex items-center gap-3 flex-1">
-                                  <div className="h-9 w-9 rounded-xl bg-gray-100 flex items-center justify-center">
-                                    <Bike className="h-4 w-4 text-gray-400" />
+                                  <div className="h-9 w-9 rounded-xl bg-muted flex items-center justify-center">
+                                    <Bike className="h-4 w-4 text-muted-foreground/50" />
                                   </div>
-                                  <span className="text-[15px] font-medium text-gray-700">{bikeKind}</span>
+                                  <span className="text-[15px] font-medium text-foreground/80">{bikeKind}</span>
                                 </div>
                                 {isLastOpened && (
-                                  <span className="text-[11px] text-lime-600 font-medium mr-2">Recent</span>
+                                  <span className="text-[11px] text-primary font-medium mr-2">Recent</span>
                                 )}
-                                <ChevronRight className="h-4 w-4 text-gray-300 group-active:text-gray-400 transition-colors" />
+                                <ChevronRight className="h-4 w-4 text-muted-foreground/30 group-active:text-muted-foreground/50 transition-colors" />
                               </button>
                             )
                           })}

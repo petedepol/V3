@@ -12,7 +12,7 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <div className="flex p-1 bg-secondary rounded-lg">
+    <div className="flex p-1 bg-muted rounded-lg">
       {themes.map(({ id, icon: Icon }) => (
         <button
           key={id}
@@ -20,8 +20,8 @@ export function ThemeToggle() {
           className={cn(
             'flex items-center justify-center h-8 w-10 rounded-md transition-all',
             theme === id
-              ? 'bg-card shadow-sm'
-              : 'text-muted-foreground'
+              ? 'bg-card shadow-sm text-foreground'
+              : 'text-muted-foreground/60 hover:text-muted-foreground'
           )}
           aria-label={`Set theme to ${id}`}
         >

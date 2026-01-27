@@ -37,14 +37,14 @@ export function BottomTabs({ activeTab, onTabChange }: BottomTabsProps) {
                 <Icon
                   className={cn(
                     'h-5 w-5 transition-all',
-                    isActive ? 'text-lime-700' : 'text-gray-400'
+                    isActive ? 'text-primary' : 'text-muted-foreground/50'
                   )}
                   strokeWidth={isActive ? 2.5 : 1.8}
                 />
               </div>
               <span className={cn(
                 'bikes-tab-label',
-                isActive ? 'text-lime-700 font-semibold' : 'text-gray-400 font-medium'
+                isActive ? 'text-primary font-semibold' : 'text-muted-foreground/50 font-medium'
               )}>
                 {tab.label}
               </span>

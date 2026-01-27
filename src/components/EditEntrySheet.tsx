@@ -6,6 +6,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Button } from '@/components/ui/button'
 import { getEntrySetup, getEntryEventContext } from '@/hooks/useSettings'
 import {
   EMPTY_SETTINGS_SETUP,
@@ -439,19 +440,15 @@ export function EditEntrySheet({ entry, onClose, onSave }: EditEntrySheetProps) 
           {error && (
             <p className="text-[13px] text-destructive mb-2 px-1">{error}</p>
           )}
-          <button
+          <Button
             onClick={handleSave}
             disabled={saving}
-            className={cn(
-              'w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl font-semibold text-[17px] transition-all shadow-lg',
-              saving
-                ? 'bg-primary/50 text-primary-foreground/50'
-                : 'bg-primary text-primary-foreground active:scale-[0.98] active:opacity-90'
-            )}
+            size="lg"
+            className="w-full"
           >
             <Save className="h-5 w-5" />
             {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

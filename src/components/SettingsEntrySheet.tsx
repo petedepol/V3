@@ -5,14 +5,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Badge } from '@/components/ui/badge'
 import { getEntrySetup, getEntryEventContext, getEntryMechanicName } from '@/hooks/useSettings'
 import {
   SETTINGS_ADVANCED_FIELDS,
   displayValue,
   type BikeMeasurement,
-  type SettingsSetup,
 } from '@/types'
-import { Star, Copy, Trash2, Pencil, MapPin, Gauge } from 'lucide-react'
+import { Star, Copy, Trash2, Pencil, MapPin } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface SettingsEntrySheetProps {
@@ -116,10 +116,10 @@ export function SettingsEntrySheet({
               </p>
             </div>
             {entry.is_race && (
-              <div className="flex items-center gap-1.5 bg-amber-500/15 px-3 py-1.5 rounded-full">
-                <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                <span className="text-[12px] font-semibold text-amber-500 uppercase">Race</span>
-              </div>
+              <Badge variant="primary">
+                <Star className="h-3.5 w-3.5 mr-1 fill-current" />
+                Race
+              </Badge>
             )}
           </div>
         </SheetHeader>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLastOpened } from '@/hooks/useLastOpened'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Surface } from '@/components/ui/surface'
 import {
   Sheet,
   SheetContent,
@@ -77,17 +78,17 @@ export function BikeWorkspace({
           onClick={() => setSwitcherOpen(true)}
         >
           <div className="text-left">
-            <p className="text-[13px] text-muted-foreground">Editing</p>
+            <p className="text-[13px] text-muted-foreground/60">Editing</p>
             <p className="text-[20px] font-semibold">
               {rider.name} — {bikeKind}
             </p>
           </div>
-          <ChevronDown className="h-5 w-5 text-muted-foreground" />
+          <ChevronDown className="h-5 w-5 text-muted-foreground/50" />
         </button>
 
         {/* Segmented control for sub-tabs */}
         <div className="px-4 pb-3">
-          <div className="flex p-1 bg-secondary rounded-lg">
+          <div className="flex p-1 bg-muted rounded-lg">
             {WORKSPACE_SUB_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -96,7 +97,7 @@ export function BikeWorkspace({
                   'flex-1 py-2 text-[13px] font-medium rounded-md transition-all',
                   subTab === tab.id
                     ? 'bg-card shadow-sm text-foreground'
-                    : 'text-muted-foreground'
+                    : 'text-muted-foreground/60'
                 )}
               >
                 {tab.label}
@@ -127,8 +128,8 @@ export function BikeWorkspace({
             <div className="space-y-6 pb-8">
               {riders.map((r) => (
                 <div key={r.id}>
-                  <p className="ios-section-header px-0">{r.name}</p>
-                  <div className="ios-card-group">
+                  <p className="section-label px-1">{r.name}</p>
+                  <Surface variant="grouped">
                     {BIKE_KINDS.map((bk, index) => {
                       const isSelected = r.id === rider.id && bk === bikeKind
                       return (
@@ -147,7 +148,7 @@ export function BikeWorkspace({
                         </button>
                       )
                     })}
-                  </div>
+                  </Surface>
                 </div>
               ))}
             </div>
@@ -165,18 +166,18 @@ interface PlaceholderContentProps {
 function PlaceholderContent({ title }: PlaceholderContentProps) {
   return (
     <div className="p-4">
-      <div className="ios-card-group">
+      <Surface variant="grouped">
         <div className="ios-row flex-col py-12 gap-4">
-          <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center">
-            <span className="text-2xl font-semibold text-muted-foreground">
+          <div className="h-14 w-14 rounded-full bg-muted flex items-center justify-center">
+            <span className="text-2xl font-semibold text-muted-foreground/50">
               {title.charAt(0)}
             </span>
           </div>
-          <span className="text-[17px] text-muted-foreground">
+          <span className="text-[17px] text-muted-foreground/60">
             {title} coming soon
           </span>
         </div>
-      </div>
+      </Surface>
     </div>
   )
 }
