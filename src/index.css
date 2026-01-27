@@ -230,3 +230,25 @@ body {
 .animate-fade-in {
   animation: fadeIn 0.2s ease;
 }
+
+/* Settings-specific card styling */
+.settings-card {
+  background-color: var(--color-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.settings-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-muted-foreground) 60%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-bottom: 8px;
+}
+
+/* Safe area for bottom content */
+.safe-area-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+}
