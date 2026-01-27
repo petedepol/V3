@@ -12,24 +12,26 @@ import {
   displayValue,
   type BikeMeasurement,
 } from '@/types'
-import { Star, Flag, Copy, Trash2 } from 'lucide-react'
+import { Star, Copy, Trash2, Pencil } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface SettingsEntrySheetProps {
   entry: BikeMeasurement | null
   onClose: () => void
-  onToggleFlag: (flag: 'race' | 'final') => void
+  onToggleRace: () => void
   onCopy: () => void
   onDelete: () => void
+  onEdit?: () => void
   isAdmin: boolean
 }
 
 export function SettingsEntrySheet({
   entry,
   onClose,
-  onToggleFlag,
+  onToggleRace,
   onCopy,
   onDelete,
+  onEdit,
   isAdmin,
 }: SettingsEntrySheetProps) {
   if (!entry) return null
@@ -94,66 +96,6 @@ export function SettingsEntrySheet({
                 </div>
               </div>
             )}
-
-            {/* Race / Final Toggles */}
-            <div>
-              <p className="ios-section-header px-0">Flags</p>
-              <div className="ios-card-group">
-                <button
-                  onClick={() => onToggleFlag('race')}
-                  className="ios-row w-full"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className={cn(
-                      'h-8 w-8 rounded-lg flex items-center justify-center',
-                      entry.is_race ? 'bg-yellow-500/20' : 'bg-secondary'
-                    )}>
-                      <Star className={cn(
-                        'h-4 w-4',
-                        entry.is_race ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'
-                      )} />
-                    </div>
-                    <span className="text-[17px]">Mark as Race</span>
-                  </div>
-                  <div className={cn(
-                    'h-7 w-12 rounded-full transition-colors relative',
-                    entry.is_race ? 'bg-primary' : 'bg-secondary'
-                  )}>
-                    <div className={cn(
-                      'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform',
-                      entry.is_race ? 'translate-x-5' : 'translate-x-0.5'
-                    )} />
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => onToggleFlag('final')}
-                  className="ios-row w-full border-t border-separator"
-                >
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className={cn(
-                      'h-8 w-8 rounded-lg flex items-center justify-center',
-                      entry.is_final ? 'bg-green-500/20' : 'bg-secondary'
-                    )}>
-                      <Flag className={cn(
-                        'h-4 w-4',
-                        entry.is_final ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'
-                      )} />
-                    </div>
-                    <span className="text-[17px]">Final Settings</span>
-                  </div>
-                  <div className={cn(
-                    'h-7 w-12 rounded-full transition-colors relative',
-                    entry.is_final ? 'bg-primary' : 'bg-secondary'
-                  )}>
-                    <div className={cn(
-                      'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform',
-                      entry.is_final ? 'translate-x-5' : 'translate-x-0.5'
-                    )} />
-                  </div>
-                </button>
-              </div>
-            </div>
 
             {/* Main Settings */}
             <div>
@@ -231,6 +173,20 @@ export function SettingsEntrySheet({
                   </div>
                 </button>
 
+                {isAdmin && onEdit && (
+                  <button
+                    onClick={onEdit}
+                    className="ios-row w-full border-t border-separator"
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center">
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <span className="text-[17px]">Edit Entry</span>
+                    </div>
+                  </button>
+                )}
+
                 {isAdmin && (
                   <button
                     onClick={onDelete}
@@ -244,6 +200,38 @@ export function SettingsEntrySheet({
                     </div>
                   </button>
                 )}
+              </div>
+            </div>
+
+            {/* Mark as Race Toggle - at bottom */}
+            <div>
+              <div className="ios-card-group">
+                <button
+                  onClick={onToggleRace}
+                  className="ios-row w-full"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className={cn(
+                      'h-8 w-8 rounded-lg flex items-center justify-center',
+                      entry.is_race ? 'bg-yellow-500/20' : 'bg-secondary'
+                    )}>
+                      <Star className={cn(
+                        'h-4 w-4',
+                        entry.is_race ? 'text-yellow-600 dark:text-yellow-400' : 'text-muted-foreground'
+                      )} />
+                    </div>
+                    <span className="text-[17px]">Race Settings</span>
+                  </div>
+                  <div className={cn(
+                    'h-7 w-12 rounded-full transition-colors relative',
+                    entry.is_race ? 'bg-yellow-500' : 'bg-secondary'
+                  )}>
+                    <div className={cn(
+                      'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform',
+                      entry.is_race ? 'translate-x-5' : 'translate-x-0.5'
+                    )} />
+                  </div>
+                </button>
               </div>
             </div>
           </div>
