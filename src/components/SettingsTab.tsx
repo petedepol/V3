@@ -138,7 +138,18 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
   }
 
   return (
-    <div className="p-4 pb-40 space-y-6">
+    <div className="pb-40">
+      {/* iOS-style compact header */}
+      <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-xl border-b border-separator/50">
+        <div className="flex items-center justify-between px-4 py-3">
+          <h1 className="text-[17px] font-semibold tracking-tight">Settings</h1>
+          <span className="px-2.5 py-1 text-[11px] font-medium tracking-wide uppercase bg-primary/10 text-primary rounded-full">
+            UX test
+          </span>
+        </div>
+      </div>
+
+      <div className="p-4 space-y-6">
       {/* Event / Location field */}
       <div>
         <p className="ios-section-header px-0">Event / Location</p>
@@ -527,15 +538,15 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
 
         {displayedEntries.length === 0 ? (
           <div className="ios-card-group">
-            <div className="ios-row flex-col py-8 gap-2">
-              <span className="text-[17px] text-muted-foreground">No entries</span>
-              <span className="text-[15px] text-muted-foreground/70">
+            <div className="flex flex-col items-center justify-center py-10 gap-1">
+              <span className="text-[15px] text-muted-foreground/60">No entries</span>
+              <span className="text-[13px] text-muted-foreground/40">
                 {historyFilter === 'week' ? 'No entries this week' : 'Save settings to see history'}
               </span>
             </div>
           </div>
         ) : (
-          <div className="ios-card-group">
+          <div className="ios-card-group overflow-hidden">
             {displayedEntries.map((entry, index) => {
               const setup = getEntrySetup(entry)
               const prevEntry = getPreviousEntry(index)
@@ -577,6 +588,7 @@ export function SettingsTab({ rider, bikeKind }: SettingsTabProps) {
           onSave={handleUpdateEntry}
         />
       )}
+      </div>
     </div>
   )
 }
@@ -630,16 +642,16 @@ function HistoryRow({
     const hasPrev = prevValue != null && prevValue !== ''
 
     return (
-      <div key={key} className="flex flex-col">
-        <span className="text-[11px] text-muted-foreground/70 uppercase tracking-wide">{label}</span>
+      <div key={key} className="flex flex-col gap-0.5">
+        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
         <span className={cn(
-          'text-[15px]',
-          hasChanged && hasValue && 'text-primary font-medium'
+          'text-[14px] leading-tight',
+          hasChanged && hasValue ? 'text-primary font-medium' : 'text-foreground/80'
         )}>
           {hasValue ? `${displayValue(value)}${unit ? ` ${unit}` : ''}` : '—'}
         </span>
         {hasChanged && hasPrev && (
-          <span className="text-[11px] text-muted-foreground/50">
+          <span className="text-[10px] text-muted-foreground/40">
             was {displayValue(prevValue)}{unit ? ` ${unit}` : ''}
           </span>
         )}
@@ -667,23 +679,23 @@ function HistoryRow({
     if (!hasPsi && !hasReb) return null
 
     return (
-      <div className="flex flex-col">
-        <span className="text-[11px] text-muted-foreground/70 uppercase tracking-wide">{label}</span>
-        <div className="flex items-baseline gap-1.5">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">{label}</span>
+        <div className="flex items-baseline gap-1">
           {hasPsi && (
-            <span className={cn('text-[15px]', psiChanged && 'text-primary font-medium')}>
+            <span className={cn('text-[14px] leading-tight', psiChanged ? 'text-primary font-medium' : 'text-foreground/80')}>
               {displayValue(psi)} PSI
             </span>
           )}
-          {hasPsi && hasReb && <span className="text-muted-foreground/40">/</span>}
+          {hasPsi && hasReb && <span className="text-muted-foreground/30">/</span>}
           {hasReb && (
-            <span className={cn('text-[15px]', rebChanged && 'text-primary font-medium')}>
+            <span className={cn('text-[14px] leading-tight', rebChanged ? 'text-primary font-medium' : 'text-foreground/80')}>
               {displayValue(reb)} reb
             </span>
           )}
         </div>
         {(psiChanged && hasPrevPsi) || (rebChanged && hasPrevReb) ? (
-          <span className="text-[11px] text-muted-foreground/50">
+          <span className="text-[10px] text-muted-foreground/40">
             was {hasPrevPsi ? `${displayValue(prevPsi)} PSI` : ''}
             {hasPrevPsi && hasPrevReb ? ' / ' : ''}
             {hasPrevReb ? `${displayValue(prevReb)} reb` : ''}
@@ -701,32 +713,32 @@ function HistoryRow({
     <button
       onClick={onPress}
       className={cn(
-        'w-full text-left ios-row flex-col items-stretch gap-3 py-3',
-        !isFirst && 'border-t border-separator'
+        'w-full text-left px-4 py-3.5 flex flex-col gap-2.5 active:bg-secondary/50 transition-colors',
+        !isFirst && 'border-t border-separator/60'
       )}
     >
-      {/* Header row */}
+      {/* Header row - iOS-style with date prominent */}
       <div className="flex items-center justify-between w-full">
-        <div className="flex items-center gap-2">
-          <span className="text-[15px] font-medium">{formatDate(entry.created_at)}</span>
-          <span className="text-[13px] text-muted-foreground">{formatTime(entry.created_at)}</span>
-          {mechanicName && (
-            <span className="text-[11px] text-muted-foreground/60">by {mechanicName}</span>
-          )}
+        <div className="flex items-baseline gap-2">
+          <span className="text-[15px] font-semibold text-foreground">{formatDate(entry.created_at)}</span>
+          <span className="text-[13px] text-muted-foreground/70">{formatTime(entry.created_at)}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          {mechanicName && (
+            <span className="text-[12px] text-muted-foreground/50">{mechanicName}</span>
+          )}
           {entry.is_race && (
-            <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-600 dark:text-yellow-400">
+            <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400">
               <Star className="h-3 w-3 fill-current" />
-              <span className="text-[10px] font-semibold">Race</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide">Race</span>
             </span>
           )}
-          <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
         </div>
       </div>
 
-      {/* 2-column grid for main fields */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+      {/* Compact 2-column grid - tighter iOS-native feel */}
+      <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
         {renderCell('front_tyre', 'Front Tyre')}
         {renderCell('rear_tyre', 'Rear Tyre')}
         {renderCell('front_pressure', 'Front', 'PSI')}
@@ -735,10 +747,10 @@ function HistoryRow({
         {renderCombo('shock_pressure', 'shock_rebound', 'Shock')}
       </div>
 
-      {/* Notes preview (1 line) */}
+      {/* Notes preview - subtle */}
       {hasNotes && (
-        <p className="text-[13px] text-muted-foreground/70 line-clamp-1 italic">
-          {notes}
+        <p className="text-[12px] text-muted-foreground/50 line-clamp-1 mt-0.5">
+          "{notes}"
         </p>
       )}
     </button>
