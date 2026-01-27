@@ -11,6 +11,7 @@ import {
   SETTINGS_ADVANCED_FIELDS,
   displayValue,
   type BikeMeasurement,
+  type SettingsSetup,
 } from '@/types'
 import { Star, Copy, Trash2, Pencil } from 'lucide-react'
 import { cn } from '@/lib/utils'

@@ -11,6 +11,7 @@ import {
   type Rider,
   type BikeMeasurement,
   type SettingsSetup,
+  type SettingsFullSpec,
 } from '@/types'
 import { ChevronDown, ChevronRight, Save, Calendar, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
