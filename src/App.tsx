@@ -13,7 +13,7 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="min-h-full flex items-center justify-center bg-background">
+      <div className="h-full flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
           <p className="text-muted-foreground">Loading...</p>
@@ -31,8 +31,8 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-full flex flex-col bg-background">
-      <main className="flex-1 overflow-auto">
+    <div className="h-full flex flex-col bg-background">
+      <main className="flex-1 min-h-0 overflow-hidden">
         {activeTab === 'today' && <TodayTab />}
         {activeTab === 'bikes' && <BikesTab />}
         {activeTab === 'admin' && <AdminTab />}

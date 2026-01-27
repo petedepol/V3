@@ -1,6 +1,7 @@
 const STORAGE_KEYS = {
   THEME: 'v3-theme',
   LAST_OPENED: 'v3-last-opened',
+  EVENT_CONTEXT: 'v3-event-context',
 } as const
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -40,4 +41,13 @@ export function setLastOpened(data: LastOpened): void {
 
 export function clearLastOpened(): void {
   localStorage.removeItem(STORAGE_KEYS.LAST_OPENED)
+}
+
+// Event context (remembers last used per user/device)
+export function getEventContext(): string {
+  return localStorage.getItem(STORAGE_KEYS.EVENT_CONTEXT) || ''
+}
+
+export function setEventContext(context: string): void {
+  localStorage.setItem(STORAGE_KEYS.EVENT_CONTEXT, context)
 }

@@ -1,33 +1,36 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { bikeKindToDB } from '@/types'
 import type { BikeMeasurement } from '@/types'
 
 interface UseBikeMeasurementsParams {
-  riderId: string | null
+  riderName: string | null
   bikeKind: string | null
   type?: string
 }
 
-export function useBikeMeasurements({ riderId, bikeKind, type = 'settings_mtb' }: UseBikeMeasurementsParams) {
+export function useBikeMeasurements({ riderName, bikeKind, type = 'settings_mtb' }: UseBikeMeasurementsParams) {
   const [measurements, setMeasurements] = useState<BikeMeasurement[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
     async function fetchMeasurements() {
-      if (!riderId || !bikeKind) {
+      if (!riderName || !bikeKind) {
         setMeasurements([])
         setLoading(false)
         return
       }
+
+      const bikeKindNormalized = bikeKindToDB(bikeKind)
 
       try {
         setLoading(true)
         const { data, error } = await supabase
           .from('bike_measurements')
           .select('*')
-          .eq('rider_id', riderId)
-          .eq('bike_kind', bikeKind)
+          .eq('rider', riderName)
+          .eq('bike_kind', bikeKindNormalized)
           .eq('type', type)
           .order('created_at', { ascending: false })
 
@@ -41,7 +44,7 @@ export function useBikeMeasurements({ riderId, bikeKind, type = 'settings_mtb' }
     }
 
     fetchMeasurements()
-  }, [riderId, bikeKind, type])
+  }, [riderName, bikeKind, type])
 
   return { measurements, loading, error }
 }

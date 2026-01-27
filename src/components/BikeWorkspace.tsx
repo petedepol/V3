@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useBikeMeasurements } from '@/hooks/useBikeMeasurements'
 import { useLastOpened } from '@/hooks/useLastOpened'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -8,6 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { SettingsTab } from '@/components/SettingsTab'
 import {
   BIKE_KINDS,
   WORKSPACE_SUB_TABS,
@@ -41,12 +41,6 @@ export function BikeWorkspace({
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const { saveLastOpened } = useLastOpened()
 
-  const { measurements, loading: measurementsLoading } = useBikeMeasurements({
-    riderId: rider.id,
-    bikeKind,
-    type: 'settings_mtb',
-  })
-
   const handleSubTabChange = (newSubTab: WorkspaceSubTab) => {
     setSubTab(newSubTab)
     saveLastOpened({
@@ -63,7 +57,7 @@ export function BikeWorkspace({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden animate-fade-in">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden animate-fade-in">
       {/* Sticky Header */}
       <div className="sticky top-0 z-30 bg-card safe-top border-b border-separator">
         {/* Navigation bar */}
@@ -113,12 +107,9 @@ export function BikeWorkspace({
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 overflow-auto scroll-container pb-24">
+      <div className="flex-1 min-h-0 overflow-auto scroll-container">
         {subTab === 'settings' && (
-          <SettingsContent
-            measurements={measurements}
-            loading={measurementsLoading}
-          />
+          <SettingsTab rider={rider} bikeKind={bikeKind} />
         )}
         {subTab === 'jig' && <PlaceholderContent title="Jig" />}
         {subTab === 'spec' && <PlaceholderContent title="Spec" />}
@@ -163,70 +154,6 @@ export function BikeWorkspace({
           </ScrollArea>
         </SheetContent>
       </Sheet>
-    </div>
-  )
-}
-
-interface SettingsContentProps {
-  measurements: { id: string; data: Record<string, unknown>; created_at: string }[]
-  loading: boolean
-}
-
-function SettingsContent({ measurements, loading }: SettingsContentProps) {
-  if (loading) {
-    return (
-      <div className="p-4">
-        <div className="ios-card-group">
-          <div className="ios-row justify-center py-8">
-            <span className="text-[15px] text-muted-foreground">Loading settings...</span>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (measurements.length === 0) {
-    return (
-      <div className="p-4">
-        <div className="ios-card-group">
-          <div className="ios-row flex-col py-8 gap-2">
-            <span className="text-[17px] text-muted-foreground">No settings history</span>
-            <span className="text-[15px] text-muted-foreground/70">
-              Settings will appear here when recorded
-            </span>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="p-4">
-      <p className="ios-section-header px-0">History</p>
-      <div className="ios-card-group">
-        {measurements.map((m, index) => (
-          <div
-            key={m.id}
-            className={cn(
-              'ios-row flex-col items-start gap-2',
-              index > 0 && 'border-t-0'
-            )}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className="text-[15px] text-muted-foreground">
-                {new Date(m.created_at).toLocaleDateString(undefined, {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </span>
-            </div>
-            <pre className="text-[13px] text-muted-foreground overflow-auto w-full">
-              {JSON.stringify(m.data, null, 2)}
-            </pre>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }

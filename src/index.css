@@ -83,6 +83,12 @@ body {
   user-select: none;
 }
 
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Safe areas for notched devices */
 .safe-top {
   padding-top: max(env(safe-area-inset-top, 0px), 12px);
