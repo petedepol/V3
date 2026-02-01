@@ -57,7 +57,7 @@ export function BikeWorkspace({
   }
 
   return (
-    <div className="flex flex-col h-full min-h-0 overflow-hidden animate-fade-in">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
       {/* Sticky Header */}
       <div className="sticky top-0 z-30 bg-card safe-top border-b border-separator">
         {/* Navigation bar */}
